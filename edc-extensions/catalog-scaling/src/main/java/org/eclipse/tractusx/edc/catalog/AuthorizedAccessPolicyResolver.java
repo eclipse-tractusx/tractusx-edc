@@ -1,5 +1,4 @@
 /*
- * Copyright (c) 2024 Cofinity-X
  * Copyright (c) 2026 Volkswagen AG
  *
  * See the NOTICE file(s) distributed with this work for additional
