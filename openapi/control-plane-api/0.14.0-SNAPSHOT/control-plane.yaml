@@ -3424,6 +3424,8 @@ components:
       - operator
       type: object
       properties:
+        '@context':
+          type: object
         '@type':
           type: string
           example: https://w3id.org/edc/v0.0.1/ns/Criterion
@@ -3452,6 +3454,8 @@ components:
     IdResponse:
       type: object
       properties:
+        '@context':
+          type: object
         '@id':
           type: string
         createdAt:
@@ -3515,6 +3519,8 @@ components:
     QuerySpec:
       type: object
       properties:
+        '@context':
+          type: object
         '@type':
           type: string
           example: https://w3id.org/edc/v0.0.1/ns/QuerySpec
