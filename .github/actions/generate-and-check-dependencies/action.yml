@@ -15,6 +15,7 @@
 #  under the License.
 #
 #  SPDX-License-Identifier: Apache-2.0
+#  Assisted-By: Antigravity (Gemini 4 Hydrogen)
 #################################################################################
 
 
@@ -47,6 +48,7 @@ runs:
         fi
 
     - name: Backup existing DEPENDENCIES file
+      if: inputs.validate_committed != 'true'
       shell: bash
       run: |
         if [ -f DEPENDENCIES ]; then
@@ -55,6 +57,7 @@ runs:
 
     - name: Run dash
       id: run-dash
+      if: inputs.validate_committed != 'true'
       uses: eclipse-tractusx/sig-infra/.github/actions/run-dash@1a2be9d3b599c081a4a307d8124f33d209f7c54e # main
       with:
         dash_input: -batch 50 dependency-list
@@ -63,18 +66,11 @@ runs:
         fail_on_rejected: true
         fail_on_restricted: ${{ inputs.run == 'strict' }}
 
-    - name: Restore committed or backed-up DEPENDENCIES
+    - name: Restore backed-up DEPENDENCIES
+      if: inputs.validate_committed != 'true'
       shell: bash
-      env:
-        VALIDATE_COMMITTED: ${{ inputs.validate_committed }}
       run: |
-        if [[ "$VALIDATE_COMMITTED" == "true" ]]; then
-          if [ -f DEPENDENCIES.bak ]; then
-            cp DEPENDENCIES.bak DEPENDENCIES
-          else
-            rm -f DEPENDENCIES
-          fi
-        elif [ ! -s DEPENDENCIES ] && [ -s DEPENDENCIES.bak ]; then
+        if [ ! -s DEPENDENCIES ] && [ -s DEPENDENCIES.bak ]; then
           echo "::warning::Dash failed to produce DEPENDENCIES. Restoring previous valid DEPENDENCIES file."
           cp DEPENDENCIES.bak DEPENDENCIES
         fi
