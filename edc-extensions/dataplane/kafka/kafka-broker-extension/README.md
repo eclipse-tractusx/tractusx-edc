@@ -31,7 +31,8 @@ via a provisioner and an EDR service. The provisioning lifecycle:
    valid until it expires. On **resume** the ACLs are re-created.
 3. **terminate** — revokes the token at the OAuth2 server's revocation endpoint (if a
    `revokeUrl` is configured), removes it from the vault, and — when ACL management is
-   enabled — revokes the consumer's ACLs.
+   enabled — revokes the consumer's ACLs, unless another transfer of the same asset still
+   holds them (see [Kafka ACL management](../README.md#kafka-acl-management-optional)).
 
 ## Configuration
 
