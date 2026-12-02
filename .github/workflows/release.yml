@@ -113,6 +113,7 @@ jobs:
         uses: ./.github/actions/generate-and-check-dependencies
         with:
           run: ${{ steps.update-main.outputs.is_official_release == 'true' && 'strict' || 'standard' }}
+          validate_committed: "true"
 
   run-all-tests:
     name: "Run All Tests"
