@@ -21,7 +21,8 @@
 # offers a small echo service as an asset. The tests run from a second
 # connector (the "engine" side) and act as a partner: find the offer,
 # negotiate a contract, call the data plane with the token, and get refused
-# without one.
+# without one. Two more tests turn the roles around: the connector under test
+# is the consumer of an offer that TestLab's connector publishes.
 
 kind: tck
 syntax: v1-alpha
@@ -137,9 +138,29 @@ env:
           type: object
           class: Policy
 
+    - id: mock_asset
+      uses: config/connector/mock_asset
+      name: A partner's backend, offered on TestLab's connector
+      description: >
+        Used when the connector under test is the consumer. The data address
+        is the run's mock, filled in by connector/provider/create_mock_asset.
+        The id carries the run id, because the mock's key is new every run.
+      with:
+        source: value
+        value:
+          asset_id: "tractusx-edc-e2e-mock-${{ execution.id }}"
+          dct_type: "https://w3id.org/catenax/taxonomy#TestData"
+          version: "1.0"
+      returns:
+        value:
+          type: object
+          class: MockAsset
+
   schemas:
     - id: dcat_catalog
       source: dcat_catalog.json
+    - id: edr
+      source: edr.json
 
 tests:
   - id: partner_pulls_data.yaml
@@ -150,3 +171,7 @@ tests:
     name: The data plane refuses a call without a token
   - id: offer_carries_the_policy.yaml
     name: The offer in the catalog carries the usage policy
+  - id: product_consumes_from_partner.yaml
+    name: The connector negotiates a partner's offer and gets exactly its data
+  - id: retired_agreement_stops_data.yaml
+    name: Once the partner retires the agreement, the connector gets no more data

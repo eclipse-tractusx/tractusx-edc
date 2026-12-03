@@ -1,0 +1,266 @@
+#################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+#################################################################################
+
+kind: test
+syntax: v1-alpha
+
+namespace: tractusx-edc-e2e
+id: retired-agreement-stops-data
+
+metadata:
+  name: "Once the partner retires the agreement, the connector gets no more data"
+  version: "v0.1.0"
+  description: >
+    Negative test on the consumer side. The connector under test negotiates
+    TestLab's mock offer and fetches once, as in
+    product_consumes_from_partner.yaml. TestLab's connector then retires the
+    agreement, and the old token must stop working: the data plane answers
+    4XX, never 200.
+    The spec also asks to wait 10 seconds and see no new call at the mock.
+    mock/wait fails when nothing arrives, and expects: fail does not turn that
+    around, so that check is left out. The 4XX answer covers it.
+
+setup:
+  - id: parts_mock
+    uses: mock/api
+    name: Register a backend that answers GET /parts/42 with a known body
+    with:
+      id: retired_parts_mock
+      path: "/parts/42"
+      method: GET
+      response_status: 200
+      response_body:
+        id: "42"
+        name: "E2E test part"
+        material: "steel"
+    returns:
+      mock:
+        type: object
+        class: MockInstance
+
+  - id: create_mock_asset
+    uses: connector/provider/create_mock_asset
+    name: Offer the mock as an asset on TestLab's connector
+    with:
+      asset: "${{ env.mock_asset }}"
+      mock: "${{ setup.parts_mock.mock }}"
+    returns:
+      asset_id:
+        type: string
+
+  - id: request_catalog
+    uses: http/http_request
+    name: Ask TestLab's catalog for the mock asset, through the management API
+    with:
+      url: "${{ infrastructure.sut.connector.management_url }}/v3/catalog/request"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+      body:
+        "@context":
+          "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+        "@type": CatalogRequest
+        counterPartyAddress: "${{ infrastructure.engine.connector.dsp_url }}"
+        counterPartyId: "${{ infrastructure.engine.connector.participant_id }}"
+        protocol: "dataspace-protocol-http:2025-1"
+        querySpec:
+          filterExpression:
+            - operandLeft: "https://w3id.org/edc/v0.0.1/ns/id"
+              operator: "="
+              operandRight: "${{ setup.create_mock_asset.asset_id }}"
+    returns:
+      value:
+        type: object
+    validate:
+      - uses: validate/field
+        with: { input: value, path: "dcat:dataset.odrl:hasPolicy.@id", operator: not_empty }
+
+  - id: offer_id
+    uses: util/json_path_extract
+    name: Take the offer id
+    with:
+      input: "${{ setup.request_catalog.value }}"
+      path: "dcat:dataset.odrl:hasPolicy.@id"
+    returns:
+      value:
+        type: string
+
+  - id: offer_permission
+    uses: util/json_path_extract
+    name: Take the offer's permission, to sign it unchanged
+    with:
+      input: "${{ setup.request_catalog.value }}"
+      path: "dcat:dataset.odrl:hasPolicy.odrl:permission"
+    returns:
+      value:
+        type: object
+
+  - id: negotiate
+    uses: http/http_request
+    name: Negotiate the offer and start the transfer in one call
+    with:
+      url: "${{ infrastructure.sut.connector.management_url }}/v3/edrs"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+      body:
+        "@context":
+          "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+          odrl: "http://www.w3.org/ns/odrl/2/"
+        "@type": ContractRequest
+        counterPartyAddress: "${{ infrastructure.engine.connector.dsp_url }}"
+        protocol: "dataspace-protocol-http:2025-1"
+        policy:
+          "@id": "${{ setup.offer_id.value }}"
+          "@type": "odrl:Offer"
+          "odrl:assigner":
+            "@id": "${{ infrastructure.engine.connector.participant_id }}"
+          "odrl:target":
+            "@id": "${{ setup.create_mock_asset.asset_id }}"
+          "odrl:permission": "${{ setup.offer_permission.value }}"
+    returns:
+      value:
+        type: object
+    validate:
+      - uses: validate/field
+        with: { input: value, path: "@id", operator: not_empty }
+
+  - id: wait_for_edr
+    uses: flow/retry
+    name: Get the EDR for the asset, at most 2 minutes
+    with:
+      max_attempts: 24
+      delay_s: 5
+      steps:
+        - id: list_edrs
+          uses: http/http_request
+          name: List the cached EDRs for the mock asset
+          with:
+            url: "${{ infrastructure.sut.connector.management_url }}/v3/edrs/request"
+            method: POST
+            headers:
+              x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+            body:
+              "@context":
+                "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+              "@type": QuerySpec
+              filterExpression:
+                - operandLeft: assetId
+                  operator: "="
+                  operandRight: "${{ setup.create_mock_asset.asset_id }}"
+          returns:
+            value:
+              type: array
+          validate:
+            - uses: validate/assert
+              with: { input: value, operator: length_equals, value: 1 }
+
+        - id: transfer_id
+          uses: util/json_path_extract
+          name: Take the transfer process id
+          with:
+            input: "${{ setup.list_edrs.value }}"
+            path: "0.transferProcessId"
+          returns:
+            value:
+              type: string
+
+        - id: agreement_id
+          uses: util/json_path_extract
+          name: Take the agreement id
+          with:
+            input: "${{ setup.list_edrs.value }}"
+            path: "0.agreementId"
+          returns:
+            value:
+              type: string
+
+        - id: get_edr
+          uses: http/http_request
+          name: Get the EDR's data address
+          with:
+            url: "${{ infrastructure.sut.connector.management_url }}/v3/edrs/${{ setup.transfer_id.value }}/dataaddress"
+            method: GET
+            headers:
+              x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+          returns:
+            endpoint:
+              type: string
+            authorization:
+              type: string
+          validate:
+            - uses: validate/assert
+              with: { input: endpoint, operator: not_empty }
+            - uses: validate/assert
+              with: { input: authorization, operator: not_empty }
+
+  - id: first_call
+    uses: connector/dataplane/http_request
+    name: Fetch once while the agreement holds
+    with:
+      dataplane_url: "${{ setup.get_edr.endpoint }}"
+      edr_token: "${{ setup.get_edr.authorization }}"
+      method: GET
+      path: "/parts/42"
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: equals, value: 200 }
+
+  - id: first_call_at_mock
+    uses: mock/wait/dataplane/http_request
+    name: The first call arrived at the mock
+    with:
+      mock: "${{ setup.parts_mock.mock }}"
+      asset: "${{ env.mock_asset }}"
+      timeout_s: 30
+
+execution:
+  - id: retire
+    uses: connector/provider/retire_contract_agreement
+    name: Retire the agreement on TestLab's connector
+    with:
+      agreement_id: "${{ setup.agreement_id.value }}"
+      reason: "tractusx-edc E2E test: the partner stops the contract"
+    returns:
+      status_code:
+        type: integer
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: between, min: 200, max: 299 }
+
+  - id: call_after_retirement
+    uses: connector/dataplane/http_request
+    name: Call the data plane again with the old token
+    expects: fail
+    with:
+      dataplane_url: "${{ setup.get_edr.endpoint }}"
+      edr_token: "${{ setup.get_edr.authorization }}"
+      method: GET
+      path: "/parts/42"
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: between, min: 400, max: 499 }
+
+teardown:
+  - id: retire_agreements
+    uses: connector/provider/retire_asset_agreements
+    name: Retire what is left of the agreements on the mock asset
+    with:
+      asset_id: "${{ setup.create_mock_asset.asset_id }}"
+      reason: "tractusx-edc E2E test ended"

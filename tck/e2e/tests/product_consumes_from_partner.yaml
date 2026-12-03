@@ -1,0 +1,263 @@
+#################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+#################################################################################
+
+kind: test
+syntax: v1-alpha
+
+namespace: tractusx-edc-e2e
+id: product-consumes-from-partner
+
+metadata:
+  name: "The connector negotiates a partner's offer and gets exactly its data"
+  version: "v0.1.0"
+  description: >
+    Journey on the consumer side. TestLab's connector offers a mock backend as
+    an asset. The connector under test finds the offer through its own
+    management API, negotiates, gets an EDR and calls the data plane. The body
+    must be exactly what the mock answers, and the call must arrive at the
+    mock through TestLab's data plane.
+
+setup:
+  - id: parts_mock
+    uses: mock/api
+    name: Register a backend that answers GET /parts/42 with a known body
+    with:
+      id: parts_mock
+      path: "/parts/42"
+      method: GET
+      response_status: 200
+      response_body:
+        id: "42"
+        name: "E2E test part"
+        material: "steel"
+    returns:
+      mock:
+        type: object
+        class: MockInstance
+
+  # The step offers the asset on TestLab's connector. The policies and the
+  # contract definition there are the engine's own: no step publishes one.
+  - id: create_mock_asset
+    uses: connector/provider/create_mock_asset
+    name: Offer the mock as an asset on TestLab's connector
+    with:
+      asset: "${{ env.mock_asset }}"
+      mock: "${{ setup.parts_mock.mock }}"
+    returns:
+      asset_id:
+        type: string
+
+execution:
+  - id: request_catalog
+    uses: http/http_request
+    name: Ask TestLab's catalog for the mock asset, through the management API
+    with:
+      url: "${{ infrastructure.sut.connector.management_url }}/v3/catalog/request"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+      body:
+        "@context":
+          "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+        "@type": CatalogRequest
+        counterPartyAddress: "${{ infrastructure.engine.connector.dsp_url }}"
+        counterPartyId: "${{ infrastructure.engine.connector.participant_id }}"
+        protocol: "dataspace-protocol-http:2025-1"
+        querySpec:
+          filterExpression:
+            - operandLeft: "https://w3id.org/edc/v0.0.1/ns/id"
+              operator: "="
+              operandRight: "${{ setup.create_mock_asset.asset_id }}"
+    returns:
+      value:
+        type: object
+    validate:
+      - uses: validate/schema
+        with: { input: value, schema: "${{ env.schemas.dcat_catalog }}" }
+      # A single dataset is compacted to an object, so the path has no index.
+      - uses: validate/field
+        with: { input: value, path: "dcat:dataset.@id", operator: equals, value: "${{ setup.create_mock_asset.asset_id }}" }
+      - uses: validate/field
+        with: { input: value, path: "dcat:dataset.odrl:hasPolicy.@id", operator: not_empty }
+
+  - id: offer_id
+    uses: util/json_path_extract
+    name: Take the offer id
+    with:
+      input: "${{ execution.request_catalog.value }}"
+      path: "dcat:dataset.odrl:hasPolicy.@id"
+    returns:
+      value:
+        type: string
+
+  - id: offer_permission
+    uses: util/json_path_extract
+    name: Take the offer's permission, to sign it unchanged
+    with:
+      input: "${{ execution.request_catalog.value }}"
+      path: "dcat:dataset.odrl:hasPolicy.odrl:permission"
+    returns:
+      value:
+        type: object
+
+  - id: negotiate
+    uses: http/http_request
+    name: Negotiate the offer and start the transfer in one call
+    with:
+      url: "${{ infrastructure.sut.connector.management_url }}/v3/edrs"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+      body:
+        "@context":
+          "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+          odrl: "http://www.w3.org/ns/odrl/2/"
+        "@type": ContractRequest
+        counterPartyAddress: "${{ infrastructure.engine.connector.dsp_url }}"
+        protocol: "dataspace-protocol-http:2025-1"
+        policy:
+          "@id": "${{ execution.offer_id.value }}"
+          "@type": "odrl:Offer"
+          "odrl:assigner":
+            "@id": "${{ infrastructure.engine.connector.participant_id }}"
+          "odrl:target":
+            "@id": "${{ setup.create_mock_asset.asset_id }}"
+          "odrl:permission": "${{ execution.offer_permission.value }}"
+    returns:
+      value:
+        type: object
+    validate:
+      - uses: validate/field
+        with: { input: value, path: "@id", operator: not_empty }
+
+  - id: wait_for_edr
+    uses: flow/retry
+    name: Get the EDR for the asset, at most 2 minutes
+    with:
+      max_attempts: 24
+      delay_s: 5
+      steps:
+        - id: list_edrs
+          uses: http/http_request
+          name: List the cached EDRs for the mock asset
+          with:
+            url: "${{ infrastructure.sut.connector.management_url }}/v3/edrs/request"
+            method: POST
+            headers:
+              x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+            body:
+              "@context":
+                "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+              "@type": QuerySpec
+              filterExpression:
+                - operandLeft: assetId
+                  operator: "="
+                  operandRight: "${{ setup.create_mock_asset.asset_id }}"
+          returns:
+            value:
+              type: array
+          validate:
+            - uses: validate/assert
+              with: { input: value, operator: length_equals, value: 1 }
+
+        - id: transfer_id
+          uses: util/json_path_extract
+          name: Take the transfer process id
+          with:
+            input: "${{ execution.list_edrs.value }}"
+            path: "0.transferProcessId"
+          returns:
+            value:
+              type: string
+
+        - id: get_edr
+          uses: http/http_request
+          name: Get the EDR's data address
+          with:
+            url: "${{ infrastructure.sut.connector.management_url }}/v3/edrs/${{ execution.transfer_id.value }}/dataaddress"
+            method: GET
+            headers:
+              x-api-key: "${{ infrastructure.sut.connector.api_key }}"
+          returns:
+            value:
+              type: object
+            endpoint:
+              type: string
+            authorization:
+              type: string
+          validate:
+            - uses: validate/schema
+              with: { input: value, schema: "${{ env.schemas.edr }}" }
+            - uses: validate/assert
+              with: { input: endpoint, operator: not_empty }
+            - uses: validate/assert
+              with: { input: authorization, operator: not_empty }
+
+  - id: call_data_plane
+    uses: connector/dataplane/http_request
+    name: Call the data plane with the token, on /parts/42
+    with:
+      dataplane_url: "${{ execution.get_edr.endpoint }}"
+      edr_token: "${{ execution.get_edr.authorization }}"
+      method: GET
+      path: "/parts/42"
+    returns:
+      status_code:
+        type: integer
+      body:
+        type: object
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: equals, value: 200 }
+      - uses: validate/assert
+        with:
+          input: body
+          operator: equals
+          value:
+            id: "42"
+            name: "E2E test part"
+            material: "steel"
+
+  - id: call_at_mock
+    uses: mock/wait/dataplane/http_request
+    name: The call arrived at the mock through TestLab's data plane
+    with:
+      mock: "${{ setup.parts_mock.mock }}"
+      asset: "${{ env.mock_asset }}"
+      timeout_s: 30
+    returns:
+      request_method:
+        type: string
+      request_path:
+        type: string
+    validate:
+      - uses: validate/assert
+        with: { input: request_method, operator: equals, value: GET }
+      - uses: validate/assert
+        with: { input: request_path, operator: equals, value: "/parts/42" }
+
+teardown:
+  # The asset is on TestLab's connector and an agreement now references it, so
+  # it cannot be deleted. Retiring its agreements is the cleanup there is.
+  - id: retire_agreements
+    uses: connector/provider/retire_asset_agreements
+    name: Retire the agreements on the mock asset
+    with:
+      asset_id: "${{ setup.create_mock_asset.asset_id }}"
+      reason: "tractusx-edc E2E test ended"
