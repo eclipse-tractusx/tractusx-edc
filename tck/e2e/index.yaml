@@ -1,0 +1,152 @@
+#################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+#################################################################################
+
+# E2E test of the Tractus-X EDC. The connector under test (the "sut" side)
+# offers a small echo service as an asset. The tests run from a second
+# connector (the "engine" side) and act as a partner: find the offer,
+# negotiate a contract, call the data plane with the token, and get refused
+# without one.
+
+kind: tck
+syntax: v1-alpha
+
+id: tractusx-edc-e2e
+
+metadata:
+  name: "Tractus-X EDC — E2E test"
+  version: "v0.1.0"
+  description: >
+    Proves that a partner finds an offer in the connector's catalog, negotiates
+    a contract and gets the data through the data plane, that the catalog shows
+    nothing that was not offered, and that the data plane refuses a call
+    without a token.
+  authors:
+    - name: Eclipse Tractus-X contributors
+      company: Eclipse Tractus-X
+  copyright_holders:
+    - "2026 Contributors to the Eclipse Foundation"
+  license: Apache-2.0
+  standards: []
+  tags:
+    - e2e
+    - connector
+
+dataspace:
+  ecosystem: Catena-X
+  version: saturn
+
+infrastructure:
+  engine:
+    connector:
+      required: true
+  sut:
+    connector:
+      required: true
+
+env:
+  variables:
+    - id: product_internal_url
+      uses: variable/type/string
+      name: Data behind the asset, as the connector under test reaches it
+      description: >
+        Address of the service the asset points at, as the data plane of the
+        connector under test can reach it, e.g. http://tck-echo. The tests
+        expect a traefik/whoami echo service, which answers with the request
+        it received as JSON.
+      with:
+        source: input
+        scope: sut
+      returns:
+        value:
+          type: string
+
+    - id: product_asset
+      uses: config/connector/asset
+      name: The echo service, offered as an asset
+      with:
+        source: value
+        value:
+          asset_id: tractusx-edc-e2e-asset
+          base_url: "${{ env.product_internal_url }}"
+          dct_type: "https://w3id.org/catenax/taxonomy#TestData"
+          version: "1.0"
+          proxy_params:
+            proxyPath: "true"
+      returns:
+        value:
+          type: object
+          class: Asset
+
+    - id: access_policy
+      uses: config/connector/policy
+      name: Who may see the offer
+      with:
+        source: value
+        value:
+          policy_id: tractusx-edc-e2e-access-policy
+          permissions:
+            - action: access
+              constraints:
+                - left_operand: Membership
+                  operator: eq
+                  right_operand: active
+      returns:
+        value:
+          type: object
+          class: Policy
+
+    - id: usage_policy
+      uses: config/connector/policy
+      name: What a partner may use the data for
+      with:
+        source: value
+        value:
+          policy_id: tractusx-edc-e2e-usage-policy
+          permissions:
+            - action: use
+              constraints:
+                - and:
+                    - left_operand: Membership
+                      operator: eq
+                      right_operand: active
+                    - left_operand: FrameworkAgreement
+                      operator: eq
+                      right_operand: "DataExchangeGovernance:1.0"
+                    - left_operand: UsagePurpose
+                      operator: isAnyOf
+                      right_operand:
+                        - "cx.core.industrycore:1"
+      returns:
+        value:
+          type: object
+          class: Policy
+
+  schemas:
+    - id: dcat_catalog
+      source: dcat_catalog.json
+
+tests:
+  - id: partner_pulls_data.yaml
+    name: A partner finds the offer, negotiates a contract and gets the data
+  - id: unknown_offer_is_not_found.yaml
+    name: An offer that was never published is not in the catalog
+  - id: no_token_no_data.yaml
+    name: The data plane refuses a call without a token
+  - id: offer_carries_the_policy.yaml
+    name: The offer in the catalog carries the usage policy
