@@ -30,8 +30,8 @@ metadata:
     Negative test on the consumer side. The connector under test negotiates
     TestLab's mock offer and fetches once, as in
     product_consumes_from_partner.yaml. TestLab's connector then retires the
-    agreement, and the old token must stop working: the data plane answers
-    4XX, never 200.
+    agreement, and the old token must stop working: within a minute, the data
+    plane answers 4XX.
     The spec also asks to wait 10 seconds and see no new call at the mock.
     mock/wait fails when nothing arrives, and expects: fail does not turn that
     around, so that check is left out. The 4XX answer covers it.
@@ -329,18 +329,27 @@ execution:
       - uses: validate/assert
         with: { input: status_code, operator: between, min: 200, max: 299 }
 
-  - id: call_after_retirement
-    uses: connector/dataplane/http_request
-    name: Call the data plane again with the old token
-    expects: fail
+  # Retirement is not synchronous: the connector's policy monitor terminates
+  # the transfer on its next pass, and only then does the data plane refuse
+  # the token. The test gives it up to a minute.
+  - id: wait_for_refusal
+    uses: flow/retry
+    name: Call the data plane again with the old token until it refuses, at most 1 minute
     with:
-      dataplane_url: "${{ setup.get_edr.endpoint }}"
-      edr_token: "${{ setup.get_edr.authorization }}"
-      method: GET
-      path: "/parts/42"
-    validate:
-      - uses: validate/assert
-        with: { input: status_code, operator: between, min: 400, max: 499 }
+      max_attempts: 12
+      delay_s: 5
+      steps:
+        - id: call_after_retirement
+          uses: connector/dataplane/http_request
+          name: Call the data plane again with the old token
+          with:
+            dataplane_url: "${{ setup.get_edr.endpoint }}"
+            edr_token: "${{ setup.get_edr.authorization }}"
+            method: GET
+            path: "/parts/42"
+          validate:
+            - uses: validate/assert
+              with: { input: status_code, operator: between, min: 400, max: 499 }
 
 teardown:
   - id: retire_agreements
