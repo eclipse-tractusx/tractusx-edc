@@ -58,7 +58,7 @@ setup:
     uses: connector/provider/create_mock_asset
     name: Offer the mock as an asset on TestLab's connector
     with:
-      asset: "${{ env.mock_asset }}"
+      asset: "${{ env.retired_mock_asset }}"
       mock: "${{ setup.parts_mock.mock }}"
     returns:
       asset_id:
@@ -81,7 +81,7 @@ setup:
           - "https://w3id.org/catenax/2025/9/policy/context.jsonld"
           - "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
         "@type": PolicyDefinition
-        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-access-policy"
+        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-access-policy"
         policy:
           "@type": Set
           permission:
@@ -108,7 +108,7 @@ setup:
           - "https://w3id.org/catenax/2025/9/policy/context.jsonld"
           - "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
         "@type": PolicyDefinition
-        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-usage-policy"
+        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-usage-policy"
         policy:
           "@type": Set
           permission:
@@ -141,9 +141,9 @@ setup:
         "@context":
           "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
         "@type": ContractDefinition
-        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-contract"
-        accessPolicyId: "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-access-policy"
-        contractPolicyId: "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-usage-policy"
+        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-contract"
+        accessPolicyId: "${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-access-policy"
+        contractPolicyId: "${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-usage-policy"
         assetsSelector:
           - operandLeft: "https://w3id.org/edc/v0.0.1/ns/id"
             operator: "="
@@ -270,16 +270,6 @@ setup:
             value:
               type: string
 
-        - id: agreement_id
-          uses: util/json_path_extract
-          name: Take the agreement id
-          with:
-            input: "${{ setup.list_edrs.value }}"
-            path: "0.agreementId"
-          returns:
-            value:
-              type: string
-
         - id: get_edr
           uses: http/http_request
           name: Get the EDR's data address
@@ -316,20 +306,26 @@ setup:
     name: The first call arrived at the mock
     with:
       mock: "${{ setup.parts_mock.mock }}"
-      asset: "${{ env.mock_asset }}"
+      asset: "${{ env.retired_mock_asset }}"
       timeout_s: 30
 
 execution:
+  # Retired by asset on TestLab's connector: the agreement id the connector
+  # under test keeps in its EDR is not the one TestLab's connector stores.
   - id: retire
-    uses: connector/provider/retire_contract_agreement
+    uses: connector/provider/retire_asset_agreements
     name: Retire the agreement on TestLab's connector
     with:
-      agreement_id: "${{ setup.agreement_id.value }}"
+      asset_id: "${{ setup.create_mock_asset.asset_id }}"
       reason: "tractusx-edc E2E test: the partner stops the contract"
     returns:
+      agreement_ids:
+        type: array
       status_code:
         type: integer
     validate:
+      - uses: validate/assert
+        with: { input: agreement_ids, operator: length_equals, value: 1 }
       - uses: validate/assert
         with: { input: status_code, operator: between, min: 200, max: 299 }
 
@@ -358,7 +354,7 @@ teardown:
     uses: http/http_request
     name: Withdraw the mock offer on TestLab's connector
     with:
-      url: "${{ infrastructure.engine.connector.management_url }}/v3/contractdefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-mock-contract"
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/contractdefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-contract"
       method: DELETE
       headers:
         x-api-key: "${{ infrastructure.engine.connector.api_key }}"
@@ -367,7 +363,7 @@ teardown:
     uses: http/http_request
     name: Delete the usage policy on TestLab's connector
     with:
-      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-mock-usage-policy"
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-usage-policy"
       method: DELETE
       headers:
         x-api-key: "${{ infrastructure.engine.connector.api_key }}"
@@ -376,7 +372,7 @@ teardown:
     uses: http/http_request
     name: Delete the access policy on TestLab's connector
     with:
-      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-mock-access-policy"
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-retired-mock-access-policy"
       method: DELETE
       headers:
         x-api-key: "${{ infrastructure.engine.connector.api_key }}"

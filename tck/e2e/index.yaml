@@ -156,6 +156,24 @@ env:
           type: object
           class: MockAsset
 
+    - id: retired_mock_asset
+      uses: config/connector/mock_asset
+      name: A second partner backend, for the retirement test
+      description: >
+        Its own asset, so that the retirement test negotiates, fetches and
+        retires an agreement of its own and never reuses the EDR that
+        product_consumes_from_partner.yaml left in the connector under test.
+      with:
+        source: value
+        value:
+          asset_id: "tractusx-edc-e2e-retired-mock-${{ execution.id }}"
+          dct_type: "https://w3id.org/catenax/taxonomy#TestData"
+          version: "1.0"
+      returns:
+        value:
+          type: object
+          class: MockAsset
+
   schemas:
     - id: dcat_catalog
       source: dcat_catalog.json
