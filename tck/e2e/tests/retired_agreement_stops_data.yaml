@@ -64,6 +64,94 @@ setup:
       asset_id:
         type: string
 
+  # TestLab's connector publishes no offer of its own, so the test publishes
+  # the mock under the same policies as partner_pulls_data.yaml. Raw calls to
+  # the engine's management API must use the run's resource prefix.
+  - id: create_mock_access_policy
+    uses: http/http_request
+    name: Create the access policy on TestLab's connector
+    with:
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.engine.connector.api_key }}"
+      body:
+        "@context":
+          - "https://w3id.org/catenax/2025/9/policy/odrl.jsonld"
+          - "https://w3id.org/catenax/2025/9/policy/context.jsonld"
+          - "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+        "@type": PolicyDefinition
+        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-access-policy"
+        policy:
+          "@type": Set
+          permission:
+            - action: access
+              constraint:
+                - leftOperand: Membership
+                  operator: eq
+                  rightOperand: active
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: between, min: 200, max: 299 }
+
+  - id: create_mock_usage_policy
+    uses: http/http_request
+    name: Create the usage policy on TestLab's connector
+    with:
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.engine.connector.api_key }}"
+      body:
+        "@context":
+          - "https://w3id.org/catenax/2025/9/policy/odrl.jsonld"
+          - "https://w3id.org/catenax/2025/9/policy/context.jsonld"
+          - "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+        "@type": PolicyDefinition
+        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-usage-policy"
+        policy:
+          "@type": Set
+          permission:
+            - action: use
+              constraint:
+                - and:
+                    - leftOperand: Membership
+                      operator: eq
+                      rightOperand: active
+                    - leftOperand: FrameworkAgreement
+                      operator: eq
+                      rightOperand: "DataExchangeGovernance:1.0"
+                    - leftOperand: UsagePurpose
+                      operator: isAnyOf
+                      rightOperand:
+                        - "cx.core.industrycore:1"
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: between, min: 200, max: 299 }
+
+  - id: create_mock_contract
+    uses: http/http_request
+    name: Publish the mock asset on TestLab's connector under both policies
+    with:
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/contractdefinitions"
+      method: POST
+      headers:
+        x-api-key: "${{ infrastructure.engine.connector.api_key }}"
+      body:
+        "@context":
+          "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+        "@type": ContractDefinition
+        "@id": "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-contract"
+        accessPolicyId: "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-access-policy"
+        contractPolicyId: "${{ execution.resource_prefix }}tractusx-edc-e2e-mock-usage-policy"
+        assetsSelector:
+          - operandLeft: "https://w3id.org/edc/v0.0.1/ns/id"
+            operator: "="
+            operandRight: "${{ setup.create_mock_asset.asset_id }}"
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: between, min: 200, max: 299 }
+
   - id: request_catalog
     uses: http/http_request
     name: Ask TestLab's catalog for the mock asset, through the management API
@@ -89,14 +177,14 @@ setup:
         type: object
     validate:
       - uses: validate/field
-        with: { input: value, path: "dcat:dataset.odrl:hasPolicy.@id", operator: not_empty }
+        with: { input: value, path: "dataset.0.hasPolicy.0.@id", operator: not_empty }
 
   - id: offer_id
     uses: util/json_path_extract
     name: Take the offer id
     with:
       input: "${{ setup.request_catalog.value }}"
-      path: "dcat:dataset.odrl:hasPolicy.@id"
+      path: "dataset.0.hasPolicy.0.@id"
     returns:
       value:
         type: string
@@ -106,10 +194,10 @@ setup:
     name: Take the offer's permission, to sign it unchanged
     with:
       input: "${{ setup.request_catalog.value }}"
-      path: "dcat:dataset.odrl:hasPolicy.odrl:permission"
+      path: "dataset.0.hasPolicy.0.permission"
     returns:
       value:
-        type: object
+        type: array
 
   - id: negotiate
     uses: http/http_request
@@ -121,19 +209,20 @@ setup:
         x-api-key: "${{ infrastructure.sut.connector.api_key }}"
       body:
         "@context":
-          "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
-          odrl: "http://www.w3.org/ns/odrl/2/"
+          - "https://w3id.org/catenax/2025/9/policy/odrl.jsonld"
+          - "https://w3id.org/catenax/2025/9/policy/context.jsonld"
+          - "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
         "@type": ContractRequest
         counterPartyAddress: "${{ infrastructure.engine.connector.dsp_url }}"
         protocol: "dataspace-protocol-http:2025-1"
         policy:
           "@id": "${{ setup.offer_id.value }}"
-          "@type": "odrl:Offer"
-          "odrl:assigner":
+          "@type": Offer
+          assigner:
             "@id": "${{ infrastructure.engine.connector.participant_id }}"
-          "odrl:target":
+          target:
             "@id": "${{ setup.create_mock_asset.asset_id }}"
-          "odrl:permission": "${{ setup.offer_permission.value }}"
+          permission: "${{ setup.offer_permission.value }}"
     returns:
       value:
         type: object
@@ -264,3 +353,30 @@ teardown:
     with:
       asset_id: "${{ setup.create_mock_asset.asset_id }}"
       reason: "tractusx-edc E2E test ended"
+
+  - id: delete_mock_contract
+    uses: http/http_request
+    name: Withdraw the mock offer on TestLab's connector
+    with:
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/contractdefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-mock-contract"
+      method: DELETE
+      headers:
+        x-api-key: "${{ infrastructure.engine.connector.api_key }}"
+
+  - id: delete_mock_usage_policy
+    uses: http/http_request
+    name: Delete the usage policy on TestLab's connector
+    with:
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-mock-usage-policy"
+      method: DELETE
+      headers:
+        x-api-key: "${{ infrastructure.engine.connector.api_key }}"
+
+  - id: delete_mock_access_policy
+    uses: http/http_request
+    name: Delete the access policy on TestLab's connector
+    with:
+      url: "${{ infrastructure.engine.connector.management_url }}/v3/policydefinitions/${{ execution.resource_prefix }}tractusx-edc-e2e-mock-access-policy"
+      method: DELETE
+      headers:
+        x-api-key: "${{ infrastructure.engine.connector.api_key }}"

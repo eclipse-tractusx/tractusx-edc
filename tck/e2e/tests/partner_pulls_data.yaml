@@ -114,9 +114,9 @@ execution:
         with: { input: status_code, operator: equals, value: 200 }
       # The echo service answers with the request it received.
       - uses: validate/field
-        with: { input: body, path: "method", operator: equals, value: "GET" }
+        with: { input: value, path: "method", operator: equals, value: "GET" }
       - uses: validate/field
-        with: { input: body, path: "url", operator: equals, value: "/api" }
+        with: { input: value, path: "url", operator: equals, value: "/api" }
 
 teardown:
   - id: delete_contract
