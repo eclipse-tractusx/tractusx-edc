@@ -22,7 +22,6 @@ package org.eclipse.tractusx.edc.interceptor;
 import jakarta.ws.rs.core.HttpHeaders;
 import okhttp3.Interceptor;
 import okhttp3.MediaType;
-import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import okio.Buffer;
@@ -39,8 +38,17 @@ import java.util.List;
 import static org.eclipse.edc.protocol.dsp.catalog.http.api.CatalogApiPaths.CATALOG_REQUEST;
 import static org.eclipse.edc.protocol.dsp.catalog.http.api.CatalogApiPaths.DATASET_REQUEST;
 import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.DSPACE_SCHEMA;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.V_2025_1_PATH;
 
+/**
+ * Removes the {@code Bearer } prefix from the {@code Authorization} header of outgoing DSP 0.8 messages, for
+ * counterparties that expect the bare token (DSP 0.8 connectors before Tractus-X EDC 0.10).
+ * <p>
+ * The DSP version is taken from the message itself: a DSP 0.8 message uses the {@code https://w3id.org/dspace/v0.8/}
+ * namespace. The counterparty's URL is not used, because the path of a DSP 2025-1 endpoint depends on the
+ * counterparty: {@code /2025-1} for Tractus-X EDC, {@code /<participant context>/<profile name>} for an EDC 1.0
+ * dataspace profile with any name. Requests without a body (the dataset request) keep the prefix, which every
+ * DSP 2025-1 endpoint expects.
+ */
 public class OkHttpInterceptor implements Interceptor {
 
     private static final String BEARER_PREFIX = "Bearer ";
@@ -53,56 +61,44 @@ public class OkHttpInterceptor implements Interceptor {
 
     @Override
     public @NotNull Response intercept(Chain chain) throws IOException {
-        Request originalRequest = chain.request();
-        String url = originalRequest.url().toString();
+        var originalRequest = chain.request();
+        var url = originalRequest.url().toString();
+        var body = originalRequest.body();
 
-        if (DSP_PATHS.stream().anyMatch(url::contains) && !url.contains(V_2025_1_PATH)) {
-            String authHeader = originalRequest.header(HttpHeaders.AUTHORIZATION);
-            if (authHeader != null && authHeader.startsWith(BEARER_PREFIX)) {
-                String strippedAuth = authHeader.substring(BEARER_PREFIX.length()).trim();
-                var body = originalRequest.body();
-                if (body != null) {
-                    MediaType contentType = body.contentType();
-                    byte[] bytes = readBodyBytes(body);
-                    Charset charset = resolveCharset(contentType);
-
-                    String bodyString = new String(bytes, charset);
-                    RequestBody rebuiltBody = RequestBody.create(bytes, contentType);
-                    Request modifiedRequest;
-
-                    if (bodyString.contains(DSPACE_SCHEMA)) {
-                        modifiedRequest = originalRequest.newBuilder()
-                                .header(HttpHeaders.AUTHORIZATION, strippedAuth)
-                                .method(originalRequest.method(), rebuiltBody)
-                                .build();
-
-                        return chain.proceed(modifiedRequest);
-                    }
-
-                    modifiedRequest = originalRequest.newBuilder()
-                            .method(originalRequest.method(), rebuiltBody)
-                            .build();
-
-                    return chain.proceed(modifiedRequest);
-                }
-                Request modifiedRequest = originalRequest.newBuilder()
-                        .header(HttpHeaders.AUTHORIZATION, strippedAuth)
-                        .build();
-
-                return chain.proceed(modifiedRequest);
-            }
+        if (body == null || DSP_PATHS.stream().noneMatch(url::contains)) {
+            return chain.proceed(originalRequest);
         }
-        return chain.proceed(originalRequest);
+
+        var authHeader = originalRequest.header(HttpHeaders.AUTHORIZATION);
+        if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
+            return chain.proceed(originalRequest);
+        }
+
+        // the body is read to find the DSP version, so the request gets a rebuilt one
+        var contentType = body.contentType();
+        var bytes = readBodyBytes(body);
+        var builder = originalRequest.newBuilder()
+                .method(originalRequest.method(), RequestBody.create(bytes, contentType));
+
+        if (isDsp08Message(bytes, contentType)) {
+            builder.header(HttpHeaders.AUTHORIZATION, authHeader.substring(BEARER_PREFIX.length()).trim());
+        }
+
+        return chain.proceed(builder.build());
+    }
+
+    private static boolean isDsp08Message(byte[] bytes, MediaType contentType) {
+        return new String(bytes, resolveCharset(contentType)).contains(DSPACE_SCHEMA);
     }
 
     private static byte[] readBodyBytes(RequestBody body) throws IOException {
-        Buffer buffer = new Buffer();
+        var buffer = new Buffer();
         body.writeTo(buffer);
         return buffer.readByteArray();
     }
 
     private static Charset resolveCharset(MediaType contentType) {
-        Charset charSet = (contentType != null) ? contentType.charset() : null;
+        var charSet = (contentType != null) ? contentType.charset() : null;
         return (charSet != null) ? charSet : StandardCharsets.UTF_8;
     }
 }
