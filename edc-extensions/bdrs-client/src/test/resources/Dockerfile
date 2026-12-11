@@ -1,2 +1,2 @@
-FROM tractusx/bdrs-server-memory:0.6.0
+FROM tractusx/bdrs-server-memory:0.7.0
 USER "Dummy"
