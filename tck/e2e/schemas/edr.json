@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:testlab:e2e:edr",
+  "title": "EndpointDataReference",
+  "description": "The data address a consumer gets for a started transfer: where the data plane is and the token to call it with.",
+  "type": "object",
+  "anyOf": [
+    {
+      "required": [
+        "endpoint",
+        "authorization"
+      ]
+    },
+    {
+      "required": [
+        "tx-auth:refreshEndpoint",
+        "authorization"
+      ]
+    },
+    {
+      "required": [
+        "https://w3id.org/edc/v0.0.1/ns/endpoint",
+        "https://w3id.org/edc/v0.0.1/ns/authorization"
+      ]
+    }
+  ],
+  "properties": {
+    "endpoint": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "authorization": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
