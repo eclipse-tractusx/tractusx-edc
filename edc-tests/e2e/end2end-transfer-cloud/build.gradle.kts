@@ -27,6 +27,7 @@ dependencies {
 
     testImplementation(libs.edc.junit)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
 
     // test runtime config
     testImplementation(libs.testcontainers.junit)

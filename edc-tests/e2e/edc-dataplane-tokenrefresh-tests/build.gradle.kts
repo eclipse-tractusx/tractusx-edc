@@ -34,6 +34,7 @@ dependencies {
     testImplementation(libs.bouncyCastle.bcpkixJdk18on)
     testImplementation(libs.nimbus.jwt)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
 
     testCompileOnly(project(":edc-tests:runtime:dataplane-cloud"))
 }

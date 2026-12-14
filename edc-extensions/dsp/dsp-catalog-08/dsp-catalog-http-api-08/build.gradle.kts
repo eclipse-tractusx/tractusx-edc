@@ -40,6 +40,7 @@ dependencies {
     testImplementation(testFixtures(libs.edc.core.jersey))
     testImplementation(libs.edc.junit)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(testFixtures(libs.edc.lib.dsp.catalog.http.api))
 }
 

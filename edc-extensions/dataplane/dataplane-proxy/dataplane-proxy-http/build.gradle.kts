@@ -28,6 +28,7 @@ dependencies {
     testImplementation(libs.edc.dpf.core)
     testImplementation(libs.edc.ext.jsonld)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
 
     testImplementation(testFixtures(libs.edc.lib.http))
     testImplementation(testFixtures(libs.edc.spi.dataplane.dataplane))

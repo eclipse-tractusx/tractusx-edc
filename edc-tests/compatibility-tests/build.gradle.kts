@@ -40,6 +40,7 @@ dependencies {
     testImplementation(libs.jakartaJson)
     testImplementation(libs.jacksonJsonP)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(libs.awaitility)
     testImplementation(libs.wiremock) {
         exclude("com.networknt", "json-schema-validator")

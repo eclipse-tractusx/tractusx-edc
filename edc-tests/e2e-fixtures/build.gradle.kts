@@ -63,6 +63,7 @@ dependencies {
     testFixturesApi(libs.wiremock)
     testFixturesApi(libs.postgres)
     testFixturesApi(libs.restAssured)
+    testFixturesApi(libs.restAssured.jsonPath)
     testFixturesApi(libs.kafka.clients)
     testFixturesApi(libs.testcontainers.core)
     testFixturesApi(libs.testcontainers.junit)

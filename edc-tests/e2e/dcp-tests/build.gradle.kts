@@ -44,6 +44,7 @@ dependencies {
         exclude("com.networknt", "json-schema-validator")
     }
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(libs.awaitility)
     testImplementation(libs.bouncyCastle.bcpkixJdk18on)
 

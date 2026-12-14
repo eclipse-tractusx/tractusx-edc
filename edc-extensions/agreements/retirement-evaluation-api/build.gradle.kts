@@ -35,6 +35,7 @@ dependencies {
     testImplementation(libs.edc.spi.core)
     testImplementation(libs.edc.junit)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(project(":edc-extensions:agreements:retirement-evaluation-spi"))
 }
 
