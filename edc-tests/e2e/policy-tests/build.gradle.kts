@@ -28,6 +28,7 @@ dependencies {
     testImplementation(libs.wiremock)
     testImplementation(libs.edc.junit)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(libs.awaitility)
     testRuntimeOnly(libs.edc.transaction.local)
 }

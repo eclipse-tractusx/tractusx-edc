@@ -37,6 +37,7 @@ dependencies {
     testImplementation(libs.aws.s3transfer)
     testImplementation(libs.azure.storage.blob)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(libs.testcontainers.junit)
 }
 

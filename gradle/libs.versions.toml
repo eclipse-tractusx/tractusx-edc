@@ -25,7 +25,7 @@ opentelemetry = "2.34.0"
 opentelemetry-instrumentation = "2.34.0"
 opentelemetry-log4j-appender = "2.34.0-alpha"
 postgres = "42.7.15"
-restAssured = "6.3.0"
+restAssured = "7.0.0"
 rsApi = "4.0.0"
 testcontainers = "2.0.5"
 testcontainers-keycloak = "4.4.1"
@@ -239,6 +239,7 @@ opentelemetry-javaagent = { module = "io.opentelemetry.javaagent:opentelemetry-j
 opentelemetry-instrumentation-annotations = { module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations", version.ref = "opentelemetry-instrumentation" }
 postgres = { module = "org.postgresql:postgresql", version.ref = "postgres" }
 restAssured = { module = "io.rest-assured:rest-assured", version.ref = "restAssured" }
+restAssured-jsonPath = { module = "io.rest-assured:json-path-gpath", version.ref = "restAssured" }
 testcontainers-core = { module = "org.testcontainers:testcontainers", version.ref = "testcontainers" }
 testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
 testcontainers-kafka = { module = "org.testcontainers:testcontainers-kafka", version.ref = "testcontainers" }

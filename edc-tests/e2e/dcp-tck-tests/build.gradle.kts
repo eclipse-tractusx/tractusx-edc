@@ -30,6 +30,7 @@ dependencies {
     testImplementation(libs.edc.core.controlplane)
     testImplementation(libs.nimbus.jwt)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
 
     testImplementation(libs.tck.runtime)
     testImplementation(libs.dcp.system)

@@ -34,6 +34,7 @@ dependencies {
 
     testImplementation(testFixtures(libs.edc.core.jersey))
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(libs.edc.junit)
 }
 

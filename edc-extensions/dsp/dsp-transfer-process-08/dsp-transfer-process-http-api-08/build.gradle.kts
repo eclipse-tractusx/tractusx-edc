@@ -42,6 +42,8 @@ dependencies {
     testImplementation(testFixtures(libs.edc.lib.dsp.transfer.http.api))
 
     testImplementation(libs.restAssured)
+
+    testImplementation(libs.restAssured.jsonPath)
 }
 
 edcBuild {

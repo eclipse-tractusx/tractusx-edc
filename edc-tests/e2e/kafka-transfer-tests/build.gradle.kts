@@ -27,6 +27,7 @@ dependencies {
 
     testImplementation(libs.edc.junit)
     testImplementation(libs.restAssured)
+    testImplementation(libs.restAssured.jsonPath)
     testImplementation(libs.wiremock)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.kafka)
