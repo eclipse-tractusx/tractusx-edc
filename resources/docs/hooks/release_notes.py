@@ -31,9 +31,8 @@ Settings (environment variables):
 * ``GITHUB_TOKEN``: optional, raises the GitHub API rate limit (set in GitHub Actions).
 * ``TX_DOCS_OFFLINE=1``: skip the download, for example when building without network.
 
-On the landing page it also shows the major release (the highest version) and the release that
-GitHub marks as Latest, and sets the image tag of the copy-paste snippets (``tractusx/edc-*:<version>``)
-to that Latest release.
+On the landing page it also shows the release that GitHub marks as Latest, and sets the image
+tag of the copy-paste snippets (``tractusx/edc-*:<version>``) to that release.
 
 If the releases cannot be fetched, the page links to GitHub Releases instead and the build
 goes on, so a GitHub outage never breaks the documentation build; the snippets then keep the
@@ -53,7 +52,7 @@ from mkdocs.structure.files import File, Files
 
 REPO = "eclipse-tractusx/tractusx-edc"
 CHANGELOG = "changelog/index.md"
-# The landing page shows the major and the latest release as chips in place of this marker.
+# The landing page shows the latest release as a chip in place of this marker.
 HOME = "index.md"
 LATEST_MARKER = "<!-- latest-release -->"
 RELEASES_URL = f"https://github.com/{REPO}/releases"
@@ -149,21 +148,7 @@ def _page(releases: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-_major: dict | None = None
 _latest: dict | None = None
-
-
-def _version_key(tag: str) -> tuple[int, ...] | None:
-    """(0, 13, 0) for "0.13.0" or "v0.13.0"; None for pre-releases such as "0.14.0-rc1"."""
-    match = re.fullmatch(r"v?(\d+(?:\.\d+)*)", tag or "")
-    return tuple(int(part) for part in match.group(1).split(".")) if match else None
-
-
-def _major_release(releases: list[dict]) -> dict | None:
-    """The major release: the highest final version. It differs from GitHub's Latest release when
-    a release is published without being marked Latest (release workflow input ``latest: false``)."""
-    final = [r for r in releases if not r.get("prerelease") and _version_key(r.get("tag_name", ""))]
-    return max(final, key=lambda r: _version_key(r["tag_name"]), default=None)
 
 
 def _chip(release: dict, label: str, tooltip: str, icon: str) -> str:
@@ -174,25 +159,19 @@ def _chip(release: dict, label: str, tooltip: str, icon: str) -> str:
 
 
 def on_page_markdown(markdown: str, page, **_: object) -> str:
-    """On the landing page, show the major and GitHub's Latest release (one chip when they are the
-    same) and use the Latest release as the image tag of the snippets."""
+    """On the landing page, show the release GitHub marks as Latest and use it as the image tag of
+    the snippets."""
     if page.file.src_uri != HOME or not _latest:
         return markdown
     version = _latest["tag_name"].removeprefix("v")
     markdown = _IMAGE_TAG.sub(lambda m: m.group(1) + version, markdown)
-    if LATEST_MARKER not in markdown:
-        return markdown
-    if _major is None or _major["tag_name"] == _latest["tag_name"]:
-        chips = _chip(_latest, "Latest release", "Latest release", "material-tag-outline")
-    else:
-        chips = (_chip(_major, "Major", "Highest released version,", "material-star-four-points-outline")
-                 + _chip(_latest, "Latest", "Release marked Latest on GitHub,", "material-tag-outline"))
-    return markdown.replace(LATEST_MARKER, chips, 1)
+    chip = _chip(_latest, "Latest release", "Latest release", "material-tag-outline")
+    return markdown.replace(LATEST_MARKER, chip, 1)
 
 
 def on_files(files: Files, config, **_: object) -> Files:
     """Add the generated changelog page to the site."""
-    global _major, _latest
+    global _latest
     releases: list[dict] = []
     _latest = None
     if os.environ.get("TX_DOCS_OFFLINE") != "1":
@@ -206,7 +185,6 @@ def on_files(files: Files, config, **_: object) -> Files:
                 _latest = _get(LATEST_API_URL)
             except (urllib.error.URLError, TimeoutError, ValueError, OSError) as error:
                 log.info("Latest release not loaded (%s); the landing page shows no Latest chip.", error)
-    _major = _major_release(releases)
     if files.get_file_from_path(CHANGELOG) is None:
         files.append(File.generated(config, CHANGELOG, content=_page(releases)))
     return files
