@@ -57,16 +57,16 @@ import static org.eclipse.edc.spi.constants.CoreConstants.EDC_NAMESPACE;
  */
 public class ScalingDatasetResolver implements DatasetResolver {
 
-    private final AuthorizedAccessPolicyResolver contractDefinitionResolver;
+    private final AuthorizedAccessPolicyResolver accessPolicyResolver;
     private final CatalogRequestQueryManager queryManager;
     private final PolicyDefinitionStore policyDefinitionStore;
     private final DistributionResolver distributionResolver;
 
-    public ScalingDatasetResolver(AuthorizedAccessPolicyResolver contractDefinitionResolver,
+    public ScalingDatasetResolver(AuthorizedAccessPolicyResolver accessPolicyResolver,
                                   CatalogRequestQueryManager queryManager,
                                   PolicyDefinitionStore policyDefinitionStore,
                                   DistributionResolver distributionResolver) {
-        this.contractDefinitionResolver = contractDefinitionResolver;
+        this.accessPolicyResolver = accessPolicyResolver;
         this.queryManager = queryManager;
         this.policyDefinitionStore = policyDefinitionStore;
         this.distributionResolver = distributionResolver;
@@ -88,7 +88,7 @@ public class ScalingDatasetResolver implements DatasetResolver {
      */
     @Override
     public @NotNull Stream<Dataset> query(ParticipantContext participantContext, ParticipantAgent agent, QuerySpec querySpec, String protocol) {
-        var accessPolicyIds = contractDefinitionResolver.resolveFor(participantContext, agent);
+        var accessPolicyIds = accessPolicyResolver.resolveFor(participantContext, agent);
         if (accessPolicyIds.isEmpty()) {
             return Stream.empty();
         }
@@ -132,7 +132,7 @@ public class ScalingDatasetResolver implements DatasetResolver {
      */
     @Override
     public Dataset getById(ParticipantContext participantContext, ParticipantAgent agent, String id, String protocol) {
-        var accessPolicyIds = contractDefinitionResolver.resolveFor(participantContext, agent);
+        var accessPolicyIds = accessPolicyResolver.resolveFor(participantContext, agent);
         if (accessPolicyIds.isEmpty()) {
             return null;
         }

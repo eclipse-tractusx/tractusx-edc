@@ -22,6 +22,7 @@ package org.eclipse.tractusx.edc.catalog;
 import org.eclipse.edc.connector.controlplane.catalog.spi.DatasetResolver;
 import org.eclipse.edc.connector.controlplane.catalog.spi.DistributionResolver;
 import org.eclipse.edc.connector.controlplane.policy.spi.store.PolicyDefinitionStore;
+import org.eclipse.edc.connector.controlplane.store.sql.policydefinition.store.schema.postgres.PostgresDialectStatements;
 import org.eclipse.edc.policy.engine.spi.PolicyEngine;
 import org.eclipse.edc.runtime.metamodel.annotation.Extension;
 import org.eclipse.edc.runtime.metamodel.annotation.Inject;
@@ -90,10 +91,10 @@ public class CatalogScalingExtension implements ServiceExtension {
 
         var queryManager = new CatalogRequestQueryManager(dataSourceRegistry, dataSourceName, transactionContext,
                 typeManager.getMapper(), queryExecutor, new WrappedAssetStatements(),
-                new org.eclipse.edc.connector.controlplane.store.sql.policydefinition.store.schema.postgres.PostgresDialectStatements());
-        var contractDefinitionResolver = new AuthorizedAccessPolicyResolver(queryManager, policyEngine);
+                new PostgresDialectStatements());
+        var accessPolicyResolver = new AuthorizedAccessPolicyResolver(queryManager, policyEngine);
 
-        context.registerService(DatasetResolver.class, new ScalingDatasetResolver(contractDefinitionResolver,
+        context.registerService(DatasetResolver.class, new ScalingDatasetResolver(accessPolicyResolver,
                 queryManager, policyDefinitionStore, distributionResolver));
     }
 }
