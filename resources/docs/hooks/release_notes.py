@@ -31,8 +31,13 @@ Settings (environment variables):
 * ``GITHUB_TOKEN``: optional, raises the GitHub API rate limit (set in GitHub Actions).
 * ``TX_DOCS_OFFLINE=1``: skip the download, for example when building without network.
 
+On the landing page it also shows the major release (the highest version) and the release that
+GitHub marks as Latest, and sets the image tag of the copy-paste snippets (``tractusx/edc-*:<version>``)
+to that Latest release.
+
 If the releases cannot be fetched, the page links to GitHub Releases instead and the build
-goes on, so a GitHub outage never breaks the documentation build.
+goes on, so a GitHub outage never breaks the documentation build; the snippets then keep the
+version written in ``docs/index.md``.
 """
 
 from __future__ import annotations
@@ -53,6 +58,7 @@ HOME = "index.md"
 LATEST_MARKER = "<!-- latest-release -->"
 RELEASES_URL = f"https://github.com/{REPO}/releases"
 API_URL = f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={{page}}"
+LATEST_API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 MAX_PAGES = 5
 
 log = logging.getLogger("mkdocs.hooks.release_notes")
@@ -61,18 +67,24 @@ _PULL = re.compile(rf"(?<![(\[<])https://github\.com/{re.escape(REPO)}/pull/(\d+
 _COMPARE = re.compile(rf"(?<![(\[<])(https://github\.com/{re.escape(REPO)}/compare/([\w.\-]+\.\.\.[\w.\-]+))")
 _MENTION = re.compile(r"(?<![\w/@\[`])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))(?![\w-])")
 _HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", re.M)
+# Image references in the landing page snippets, such as tractusx/edc-runtime-memory:0.13.0.
+_IMAGE_TAG = re.compile(r"(tractusx/edc-[a-z0-9-]+:)v?\d+(?:\.\d+)+\b")
 
 
-def _fetch_releases() -> list[dict]:
+def _get(url: str):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "tractusx-edc-docs"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return json.load(response)
+
+
+def _fetch_releases() -> list[dict]:
     releases: list[dict] = []
     for page in range(1, MAX_PAGES + 1):
-        request = urllib.request.Request(API_URL.format(page=page), headers=headers)
-        with urllib.request.urlopen(request, timeout=20) as response:
-            batch = json.load(response)
+        batch = _get(API_URL.format(page=page))
         releases += batch
         if len(batch) < 100:
             break
@@ -147,13 +159,11 @@ def _version_key(tag: str) -> tuple[int, ...] | None:
     return tuple(int(part) for part in match.group(1).split(".")) if match else None
 
 
-def _major_and_latest(releases: list[dict]) -> tuple[dict | None, dict | None]:
-    """The major release (the highest version) and the latest one (the most recently published).
-    They differ when a patch of an older line (0.12.3) is published after a newer release (0.13.0)."""
+def _major_release(releases: list[dict]) -> dict | None:
+    """The major release: the highest final version. It differs from GitHub's Latest release when
+    a release is published without being marked Latest (release workflow input ``latest: false``)."""
     final = [r for r in releases if not r.get("prerelease") and _version_key(r.get("tag_name", ""))]
-    major = max(final, key=lambda r: _version_key(r["tag_name"]), default=None)
-    latest = max(final, key=lambda r: r.get("published_at") or "", default=None)
-    return major, latest
+    return max(final, key=lambda r: _version_key(r["tag_name"]), default=None)
 
 
 def _chip(release: dict, label: str, tooltip: str, icon: str) -> str:
@@ -164,14 +174,19 @@ def _chip(release: dict, label: str, tooltip: str, icon: str) -> str:
 
 
 def on_page_markdown(markdown: str, page, **_: object) -> str:
-    """Show the major and the latest release on the landing page (one chip when they are the same)."""
-    if page.file.src_uri != HOME or LATEST_MARKER not in markdown or not _latest:
+    """On the landing page, show the major and GitHub's Latest release (one chip when they are the
+    same) and use the Latest release as the image tag of the snippets."""
+    if page.file.src_uri != HOME or not _latest:
+        return markdown
+    version = _latest["tag_name"].removeprefix("v")
+    markdown = _IMAGE_TAG.sub(lambda m: m.group(1) + version, markdown)
+    if LATEST_MARKER not in markdown:
         return markdown
     if _major is None or _major["tag_name"] == _latest["tag_name"]:
         chips = _chip(_latest, "Latest release", "Latest release", "material-tag-outline")
     else:
         chips = (_chip(_major, "Major", "Highest released version,", "material-star-four-points-outline")
-                 + _chip(_latest, "Latest", "Most recently published release,", "material-tag-outline"))
+                 + _chip(_latest, "Latest", "Release marked Latest on GitHub,", "material-tag-outline"))
     return markdown.replace(LATEST_MARKER, chips, 1)
 
 
@@ -179,12 +194,19 @@ def on_files(files: Files, config, **_: object) -> Files:
     """Add the generated changelog page to the site."""
     global _major, _latest
     releases: list[dict] = []
+    _latest = None
     if os.environ.get("TX_DOCS_OFFLINE") != "1":
         try:
             releases = _fetch_releases()
         except (urllib.error.URLError, TimeoutError, ValueError, OSError) as error:
             log.info("Release notes not loaded (%s); the changelog links to GitHub Releases.", error)
-    _major, _latest = _major_and_latest(releases)
+        if releases:
+            # The release GitHub marks as Latest, which is not always the newest or highest one.
+            try:
+                _latest = _get(LATEST_API_URL)
+            except (urllib.error.URLError, TimeoutError, ValueError, OSError) as error:
+                log.info("Latest release not loaded (%s); the landing page shows no Latest chip.", error)
+    _major = _major_release(releases)
     if files.get_file_from_path(CHANGELOG) is None:
         files.append(File.generated(config, CHANGELOG, content=_page(releases)))
     return files

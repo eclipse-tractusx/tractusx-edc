@@ -246,25 +246,67 @@ jobs:
       latest: ${{ inputs.latest }}
 
   # Release: Publish the documentation site (its changelog lists the new release)
-  # A release created with GITHUB_TOKEN does not trigger the `release` event of other workflows,
-  # but a workflow_dispatch does: publish-docs.yaml then builds main and publishes it to gh-pages.
+  # Starts publish-docs.yaml on main and waits for it. A failed docs run shows up as a warning
+  # with a link to that run but never fails the release, and no other release job needs this one.
   publish-docs-to-gh-pages:
     name: "Publish documentation site to GitHub Pages"
     needs: [ validation, github-release, publish-allure-report-link-to-release ]
     runs-on: ubuntu-latest
     permissions:
       actions: write
-    if: needs.validation.outputs.RELEASE_VERSION
+    # Runs when the Allure link update fails too: the changelog then lacks only that link.
+    if: >-
+      !cancelled() &&
+      needs.validation.outputs.RELEASE_VERSION &&
+      needs.github-release.result == 'success'
+    continue-on-error: true
+    timeout-minutes: 45
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
-      - name: Dispatch the documentation workflow on main
+      - name: Run the documentation workflow on main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run publish-docs.yaml --ref main
+        run: |
+          warn() {
+            echo "::warning title=Documentation site not published::$1"
+            echo "### :warning: Documentation site not published" >> "$GITHUB_STEP_SUMMARY"
+            echo "$1" >> "$GITHUB_STEP_SUMMARY"
+          }
+          # The newest run so far: the run started below has a higher id.
+          previous_id="$(gh run list --workflow publish-docs.yaml --event workflow_dispatch \
+            --limit 1 --json databaseId --jq '.[0].databaseId // 0')" || previous_id=""
+          if [[ -z "$previous_id" ]]; then
+            warn "The publish-docs.yaml runs could not be listed. Run the workflow on main by hand."
+            exit 0
+          fi
+          if ! gh workflow run publish-docs.yaml --ref main; then
+            warn "The publish-docs.yaml workflow could not be started. Run it on main by hand."
+            exit 0
+          fi
+          # Find the run that was just started.
+          run_id=""
+          for _ in $(seq 1 30); do
+            run_id="$(gh run list --workflow publish-docs.yaml --branch main --event workflow_dispatch \
+              --limit 10 --json databaseId \
+              --jq "map(.databaseId | select(. > ${previous_id})) | min // empty")" || run_id=""
+            [[ -n "$run_id" ]] && break
+            sleep 10
+          done
+          if [[ -z "$run_id" ]]; then
+            warn "The publish-docs.yaml run started on main was not found. Check it in the Actions tab."
+            exit 0
+          fi
+          run_url="${GITHUB_SERVER_URL}/${GH_REPO}/actions/runs/${run_id}"
+          echo "Documentation run: $run_url"
+          if gh run watch "$run_id" --interval 30 --exit-status > /dev/null; then
+            echo "The documentation site was published: $run_url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            warn "The documentation run failed: $run_url"
+          fi
 
   # Release: Update Release Notes with Allure Report Link
   publish-allure-report-link-to-release:

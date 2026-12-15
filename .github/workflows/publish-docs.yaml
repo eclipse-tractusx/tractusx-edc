@@ -21,28 +21,6 @@
 
 
 ---
-# Builds the MkDocs documentation site (mkdocs.yml, docs/) on every pull request that
-# touches it, and publishes it to GitHub Pages from main. It also runs when a release is
-# published, so the changelog page (generated from GitHub Releases by
-# resources/docs/hooks/release_notes.py) always lists the latest release. The release workflow
-# (.github/workflows/release.yml) dispatches it on main after it has created the GitHub release:
-# a release created with GITHUB_TOKEN does not trigger the `release` event of other workflows,
-# but a workflow_dispatch does. There is deliberately no workflow_call trigger: it would expose
-# the pull request checkouts below to callers (poutine untrusted_checkout_exec).
-#
-# Pull requests from branches of this repository also get a preview at
-# https://eclipse-tractusx.github.io/tractusx-edc/pr-preview/<number>/, built for that address
-# (with a banner and noindex), linked in a pull request comment and removed when the pull
-# request is closed. Pull requests from forks get a read-only token, so they are only built;
-# the site can be downloaded from the run's "documentation-site" artifact. This avoids the
-# workflow_run and pull_request_target triggers, which would run with write access on
-# untrusted input.
-#
-# The gh-pages branch is shared: it also serves the Helm repository (index.yaml), the
-# Swagger UIs (openapi/), the JSON-LD contexts (context/), DEPENDENCIES and the Allure
-# reports. .github/scripts/update-docs-gh-pages.sh therefore adds and overwrites files but
-# never deletes them, apart from pr-preview/<number>/. Never switch this to
-# `mkdocs gh-deploy --force`, which replaces the whole branch.
 name: Publish documentation
 
 on:
@@ -62,8 +40,6 @@ on:
       - 'resources/docs/**'
       - '.github/workflows/publish-docs.yaml'
       - '.github/scripts/update-docs-gh-pages.sh'
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -82,8 +58,6 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # A release event points at the tag; the site is always built from main.
-          ref: ${{ github.event_name == 'release' && 'main' || '' }}
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -118,7 +92,7 @@ jobs:
     needs: build
     if: >-
       github.repository == 'eclipse-tractusx/tractusx-edc' &&
-      (github.event_name == 'release' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main'))
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
