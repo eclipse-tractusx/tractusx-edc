@@ -26,7 +26,6 @@ import org.eclipse.edc.junit.annotations.EndToEndTest;
 import org.eclipse.edc.junit.extensions.RuntimeExtension;
 import org.eclipse.edc.junit.utils.LazySupplier;
 import org.eclipse.edc.protocol.spi.DataspaceProfileContextRegistry;
-import org.eclipse.edc.spi.EdcException;
 import org.eclipse.edc.spi.iam.ClaimToken;
 import org.eclipse.tractusx.edc.tests.participant.DcpParticipant;
 import org.junit.jupiter.api.Test;
@@ -38,16 +37,14 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.eclipse.edc.util.io.Ports.getFreePort;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.CONSUMER_BPN;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.CONSUMER_NAME;
-import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_08;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_2025;
 import static org.eclipse.tractusx.edc.tests.transfer.dcp.runtime.Runtimes.dcpRuntime;
 
 /**
- * This test asserts that the ParticipantAgent's identity is determined by the "credentialSubject.holderIdentifier" property.
+ * This test asserts that the ParticipantAgent's identity is the DID of the credential subject ("credentialSubject.id").
  * Due to how the extractors are used and registered, this must be tested using a fully-fledged runtime.
  */
 @EndToEndTest
@@ -67,18 +64,6 @@ public class IdentityExtractionTest {
     private static final RuntimeExtension CONSUMER_RUNTIME = dcpRuntime(CONSUMER.getName(), CONSUMER.getKeyPair(), CONSUMER::getConfig);
 
     @Test
-    void verifyCorrectParticipantAgentId_forDsp08(DataspaceProfileContextRegistry registry) {
-        var claimtoken = ClaimToken.Builder.newInstance()
-                .claim("vc", List.of(createCredential().build()))
-                .build();
-        
-        var bpnExtractionFunction = registry.getIdExtractionFunction(DSP_08);
-        var id = bpnExtractionFunction.apply(claimtoken);
-        
-        assertThat(id).isEqualTo("the-holder");
-    }
-    
-    @Test
     void verifyCorrectParticipantAgentId_forDsp2025(DataspaceProfileContextRegistry registry) {
         var claimtoken = ClaimToken.Builder.newInstance()
                 .claim("vc", List.of(createCredential().build()))
@@ -90,18 +75,6 @@ public class IdentityExtractionTest {
         assertThat(id).isEqualTo("did:web:test.example:id");
     }
 
-    @Test
-    void verifyAgentId_whenNoMembershipCredential_forDsp08(DataspaceProfileContextRegistry registry) {
-        var claimtoken = ClaimToken.Builder.newInstance()
-                .claim("vc", List.of(createCredential().types(List.of("VerifiableCredential")).build()))
-                .build();
-        
-        var bpnExtractionFunction = registry.getIdExtractionFunction(DSP_08);
-        
-        assertThatThrownBy(() -> bpnExtractionFunction.apply(claimtoken)).isInstanceOf(EdcException.class)
-                .hasMessage("Required credential type 'MembershipCredential' not present in ClaimToken, cannot extract property 'holderIdentifier'");
-    }
-    
     @Test
     void verifyAgentId_whenNoMembershipCredential_forDsp2025(DataspaceProfileContextRegistry registry) {
         var claimtoken = ClaimToken.Builder.newInstance()

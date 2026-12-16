@@ -64,10 +64,6 @@ public interface Runtimes {
         return discoveryRuntime(participant, ":edc-tests:runtime:runtime-discovery:runtime-discovery-base");
     }
 
-    static RuntimeExtension discoveryRuntimeDsp08(TractusxParticipantBase participant) {
-        return discoveryRuntime(participant, ":edc-tests:runtime:runtime-discovery:runtime-discovery-with-dsp-v08");
-    }
-
     static RuntimeExtension discoveryRuntimeNoProtocols(TractusxParticipantBase participant) {
         return discoveryRuntime(participant, ":edc-tests:runtime:runtime-discovery:runtime-discovery-no-protocols");
     }

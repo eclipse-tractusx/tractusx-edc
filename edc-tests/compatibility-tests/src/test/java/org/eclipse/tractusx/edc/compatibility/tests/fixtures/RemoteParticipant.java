@@ -133,6 +133,7 @@ public class RemoteParticipant extends DcpParticipant {
                 put("testing.edc.vaults.3.value", getPublicKeyAsString());
                 put("edc.iam.issuer.id", getDid());
                 put("edc.iam.did.web.use.https", "false");
+                // required by the stable release, no longer read by the current connector
                 put("tractusx.edc.participant.bpn", getBpn());
                 put("testing.edc.bdrs.1.key", participant.getId());
                 put("testing.edc.bdrs.1.value", participant.getDid());

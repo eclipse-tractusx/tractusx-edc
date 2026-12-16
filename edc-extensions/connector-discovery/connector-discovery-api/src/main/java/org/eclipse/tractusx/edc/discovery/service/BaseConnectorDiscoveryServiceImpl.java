@@ -31,8 +31,6 @@ import org.eclipse.edc.http.spi.EdcHttpClient;
 import org.eclipse.edc.iam.did.spi.document.DidDocument;
 import org.eclipse.edc.iam.did.spi.document.Service;
 import org.eclipse.edc.iam.did.spi.resolution.DidResolverRegistry;
-import org.eclipse.edc.protocol.dsp.http.spi.types.HttpMessageProtocol;
-import org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants;
 import org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants;
 import org.eclipse.edc.protocol.spi.ProtocolVersion;
 import org.eclipse.edc.protocol.spi.ProtocolVersions;
@@ -154,18 +152,13 @@ public abstract class BaseConnectorDiscoveryServiceImpl implements ConnectorDisc
                         throw new BadGatewayException(msg);
                     }
                     try (response) {
-                        ProtocolVersion protocolVersion;
-                        if (response.isSuccessful()) {
-                            protocolVersion = extractLatestSupportedVersion(parseResponseBody(response));
-                        } else {
-                            protocolVersion = handleSpecialStatusCode(response);
-                            if (protocolVersion == null) {
-                                var msg = "Counterparty well-known endpoint has failed with status %s and message: %s"
-                                        .formatted(response.code(), response.message());
-                                monitor.warning(msg);
-                                throw new BadGatewayException(msg);
-                            }
+                        if (!response.isSuccessful()) {
+                            var msg = "Counterparty well-known endpoint has failed with status %s and message: %s"
+                                    .formatted(response.code(), response.message());
+                            monitor.warning(msg);
+                            throw new BadGatewayException(msg);
                         }
+                        var protocolVersion = extractLatestSupportedVersion(parseResponseBody(response));
 
                         var resultObject = createResultObjectFromProtocolVersionData(request, protocolVersion);
                         versionsCache.put(versionEndpoint, new TimestampedValue<>(protocolVersion, cacheValidity));
@@ -173,18 +166,6 @@ public abstract class BaseConnectorDiscoveryServiceImpl implements ConnectorDisc
                     }
                 });
     }
-
-    /**
-     * This method allows to handle certain status codes returned in the response of the version metadata call.
-     * Needed for older connector versions, as they had and access-restricted endpoint which results in a 401.
-     * Intention is, to allow to handle this status code instead of doing an authenticated call, as this is
-     * a temporary situation.
-     *
-     * @param response The response object of the version metadata request
-     * @return Either a default ProtocolVersion object, if the status code is caught or null, if the response does
-     *         not map to a default value
-     */
-    protected abstract ProtocolVersion handleSpecialStatusCode(Response response);
 
     /**
      * The connector discovery basically deals with two potential input root patterns. First input pattern is, that
@@ -262,7 +243,6 @@ public abstract class BaseConnectorDiscoveryServiceImpl implements ConnectorDisc
         String protocol() {
             return switch(version) {
                 case Dsp2025Constants.V_2025_1_VERSION -> Dsp2025Constants.DATASPACE_PROTOCOL_HTTP_V_2025_1;
-                case Dsp08Constants.V_08_VERSION -> HttpMessageProtocol.DATASPACE_PROTOCOL_HTTP;
                 default -> throw new IllegalArgumentException("Protocol version: %s not supported".formatted(version));
             };
         }

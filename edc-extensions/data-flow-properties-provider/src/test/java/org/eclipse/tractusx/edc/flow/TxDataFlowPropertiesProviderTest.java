@@ -26,7 +26,6 @@ import org.eclipse.edc.policy.model.Policy;
 import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.tractusx.edc.agreements.bpns.spi.store.AgreementsBpnsStore;
 import org.eclipse.tractusx.edc.agreements.bpns.spi.types.AgreementsBpnsEntry;
-import org.eclipse.tractusx.edc.spi.identity.mapper.BdrsClient;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,8 +43,7 @@ public class TxDataFlowPropertiesProviderTest {
     private static final String CONSUMER_BPN = "BPNL000000000001";
 
     private final AgreementsBpnsStore store = mock();
-    private final BdrsClient bdrs = mock();
-    private final TxDataFlowPropertiesProvider provider = new TxDataFlowPropertiesProvider(store, bdrs, mock(Monitor.class, RETURNS_SELF));
+    private final TxDataFlowPropertiesProvider provider = new TxDataFlowPropertiesProvider(store, mock(Monitor.class, RETURNS_SELF));
 
     @Test
     void shouldReturnProperties_whenAssigneeIsDidAndEntryFound() {
@@ -75,29 +73,7 @@ public class TxDataFlowPropertiesProviderTest {
     }
 
     @Test
-    void shouldReturnProperties_whenAssigneeIsBpn() {
-        when(bdrs.resolveDid(CONSUMER_BPN)).thenReturn(CONSUMER_DID);
-
-        var result = provider.propertiesFor(createTransferProcess(CONTRACT_ID), createPolicy(CONSUMER_BPN));
-
-        assertThat(result).isSucceeded().satisfies(properties -> {
-            assertThat(properties).containsEntry(AUDIENCE_PROPERTY, CONSUMER_DID);
-            assertThat(properties).containsEntry(BPN_PROPERTY, CONSUMER_BPN);
-        });
-    }
-
-    @Test
-    void shouldReturnFatalError_whenAssigneeIsBpnAndDidNotResolved() {
-        when(bdrs.resolveDid(CONSUMER_BPN)).thenReturn(null);
-
-        var result = provider.propertiesFor(createTransferProcess(CONTRACT_ID), createPolicy(CONSUMER_BPN));
-
-        assertThat(result).isFailed()
-                .detail().isEqualTo("Could not resolve DID for BPN '%s'".formatted(CONSUMER_BPN));
-    }
-
-    @Test
-    void shouldReturnProperties_whenAssigneeIsNeitherDidNorBpn() {
+    void shouldReturnProperties_whenAssigneeIsNotDid() {
         var assignee = "some-unknown-identifier";
 
         var result = provider.propertiesFor(createTransferProcess(CONTRACT_ID), createPolicy(assignee));

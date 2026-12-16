@@ -64,7 +64,7 @@ section which refers to an existing published context definition.
   It must hold an identical copy of the Data Offer's contract policy as provided via the catalog-API in the `odrl:hasPolicy`
   field. Especially the `permission`, `prohibition` and `obligation` fields must contain the exact same `odrl` clauses as
   found in the offer. In addition, two more properties are required:
-    - `assigner` must hold the identifier of the Provider (BPN OR DID, as returned in the catalog response)
+    - `assigner` must hold the identifier (DID) of the Provider, as returned in the catalog response
     - `target` must be the id of the EDC-Asset/dcat:DataSet that the offer was made for.
 - `callbackAddresses` is a list of Consumer-side endpoints that the Provider's Data Plane writes events to.
     - `uri` is the http endpoint of the token repository. Mandatory.
@@ -117,7 +117,7 @@ that will look like this:
   "type": "CONSUMER",
   "protocol": "dataspace-protocol-http:2025-1",
   "state": "REQUESTING",
-  "counterPartyId": "{{PROVIDER_BPN}}",
+  "counterPartyId": "{{PROVIDER_DID}}",
   "counterPartyAddress": "https://provider-control.plane/api/v1/dsp/2025-1",
   "callbackAddresses": [
     {

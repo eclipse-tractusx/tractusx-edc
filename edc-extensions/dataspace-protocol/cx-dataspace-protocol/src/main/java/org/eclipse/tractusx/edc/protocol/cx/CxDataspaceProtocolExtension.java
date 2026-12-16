@@ -22,49 +22,19 @@ package org.eclipse.tractusx.edc.protocol.cx;
 
 import org.eclipse.edc.participantcontext.single.spi.SingleParticipantContextSupplier;
 import org.eclipse.edc.participantcontext.spi.identity.ParticipantIdentityResolver;
-import org.eclipse.edc.protocol.dsp.http.spi.api.DspBaseWebhookAddress;
-import org.eclipse.edc.protocol.spi.DataspaceProfileContext;
-import org.eclipse.edc.protocol.spi.DataspaceProfileContextRegistry;
 import org.eclipse.edc.runtime.metamodel.annotation.Inject;
 import org.eclipse.edc.runtime.metamodel.annotation.Provider;
-import org.eclipse.edc.runtime.metamodel.annotation.Setting;
-import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.system.ServiceExtension;
-import org.eclipse.edc.spi.system.ServiceExtensionContext;
-import org.eclipse.tractusx.edc.protocol.cx.identifier.BpnExtractionFunction;
 import org.eclipse.tractusx.edc.protocol.cx.identifier.CatenaxParticipantIdentityResolver;
-
-import java.util.List;
-import java.util.stream.Stream;
-
-import static org.eclipse.edc.protocol.dsp.http.spi.types.HttpMessageProtocol.DATASPACE_PROTOCOL_HTTP;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.DSP_NAMESPACE_V_08;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.V_08;
 
 public class CxDataspaceProtocolExtension implements ServiceExtension {
 
-    @Setting(description = "the BPN of the participant", key = "tractusx.edc.participant.bpn")
-    private String bpn;
-    
-    @Inject
-    private DataspaceProfileContextRegistry contextRegistry;
-    @Inject
-    private DspBaseWebhookAddress dspWebhookAddress;
     @Inject
     private SingleParticipantContextSupplier singleParticipantContextSupplier;
-    @Inject
-    private Monitor monitor;
-
-    @Override
-    public void initialize(ServiceExtensionContext context) {
-        Stream.of(
-                new DataspaceProfileContext(DATASPACE_PROTOCOL_HTTP, V_08, () -> dspWebhookAddress.get(), new BpnExtractionFunction(monitor), DSP_NAMESPACE_V_08, List.of())
-        ).forEach(contextRegistry::register);
-    }
 
     @Provider
     public ParticipantIdentityResolver participantIdentityResolver() {
-        return new CatenaxParticipantIdentityResolver(bpn, singleParticipantContextSupplier);
+        return new CatenaxParticipantIdentityResolver(singleParticipantContextSupplier);
     }
 
 }

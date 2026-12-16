@@ -168,7 +168,6 @@ public class EdcCompatibilityPostgresTest {
                 put("web.http.public.path", DATA_PLANE_PUBLIC.getPath());
                 put("web.http.public.port", String.valueOf(DATA_PLANE_PUBLIC.getPort()));
                 put("edc.dataplane.api.public.baseurl", "%s/v2/data".formatted(DATA_PLANE_PUBLIC));
-                put("tractusx.edc.participant.bpn", BPN);
             }
         });
     }

@@ -22,51 +22,37 @@ package org.eclipse.tractusx.edc.protocol.cx;
 
 import org.eclipse.edc.boot.system.injection.ObjectFactory;
 import org.eclipse.edc.junit.extensions.DependencyInjectionExtension;
-import org.eclipse.edc.protocol.dsp.http.spi.api.DspBaseWebhookAddress;
-import org.eclipse.edc.protocol.spi.DataspaceProfileContextRegistry;
+import org.eclipse.edc.participantcontext.single.spi.SingleParticipantContextSupplier;
+import org.eclipse.edc.participantcontext.spi.types.ParticipantContext;
+import org.eclipse.edc.spi.result.ServiceResult;
 import org.eclipse.edc.spi.system.ServiceExtensionContext;
-import org.eclipse.edc.spi.system.configuration.ConfigFactory;
-import org.eclipse.tractusx.edc.protocol.cx.identifier.BpnExtractionFunction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.Map;
-
-import static org.eclipse.edc.protocol.dsp.http.spi.types.HttpMessageProtocol.DATASPACE_PROTOCOL_HTTP;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.V_08;
-import static org.mockito.ArgumentMatchers.argThat;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.DATASPACE_PROTOCOL_HTTP_V_2025_1;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(DependencyInjectionExtension.class)
 class CxDataspaceProtocolExtensionTest {
-    
-    private final String webhook = "https://webhook";
-    private final String bpn = "bpn";
 
-    private final DataspaceProfileContextRegistry dataspaceProfileContextRegistry = mock();
-    private final DspBaseWebhookAddress dspBaseWebhookAddress = mock();
-    
+    private final String did = "did:web:participant";
+
+    private final SingleParticipantContextSupplier participantContextSupplier = mock();
+
     @BeforeEach
     void setup(ServiceExtensionContext context) {
-        context.registerService(DataspaceProfileContextRegistry.class, dataspaceProfileContextRegistry);
-        context.registerService(DspBaseWebhookAddress.class, dspBaseWebhookAddress);
-        
-        when(dspBaseWebhookAddress.get()).thenReturn(webhook);
+        context.registerService(SingleParticipantContextSupplier.class, participantContextSupplier);
+        when(participantContextSupplier.get()).thenReturn(ServiceResult.success(
+                ParticipantContext.Builder.newInstance().participantContextId("participantContextId").identity(did).build()));
     }
-    
+
     @Test
-    void initialize_shouldRegisterProfileContexts(ObjectFactory factory, ServiceExtensionContext context) {
-        when(context.getConfig()).thenReturn(ConfigFactory.fromMap(Map.of("tractusx.edc.participant.bpn", bpn)));
-        
-        factory.constructInstance(CxDataspaceProtocolExtension.class).initialize(context);
-        
-        verify(dataspaceProfileContextRegistry).register(argThat(
-                dataspaceProfileContext -> dataspaceProfileContext.name().equals(DATASPACE_PROTOCOL_HTTP) &&
-                        dataspaceProfileContext.protocolVersion().equals(V_08) &&
-                        dataspaceProfileContext.webhook().url().equals(webhook) &&
-                        dataspaceProfileContext.idExtractionFunction() instanceof BpnExtractionFunction));
+    void participantIdentityResolver_shouldResolveParticipantContextIdentity(ObjectFactory factory) {
+        var resolver = factory.constructInstance(CxDataspaceProtocolExtension.class).participantIdentityResolver();
+
+        assertThat(resolver.getParticipantId("participantContextId", DATASPACE_PROTOCOL_HTTP_V_2025_1)).isEqualTo(did);
     }
 }

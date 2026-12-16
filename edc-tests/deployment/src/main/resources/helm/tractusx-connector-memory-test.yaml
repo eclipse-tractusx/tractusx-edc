@@ -23,7 +23,6 @@
 fullnameOverride: tx-inmem
 participant:
   id: "did:web:changeme"
-  bpnl: "test-participant"
   contextId: "test-participant-context"
 dcp:
   sts:

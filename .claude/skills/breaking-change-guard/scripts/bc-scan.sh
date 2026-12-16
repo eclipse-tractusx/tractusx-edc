@@ -140,7 +140,7 @@ added_lines "$JAVA_MAIN" | grep -E 'String [A-Z0-9_]*(NS|CONTEXT|PREFIX|NAMESPAC
 while read -r l; do finding HIGH "Namespace/context constant removed or changed: $l"; done < <(comm -23 "$TMP/ns_rem" "$TMP/ns_add")
 
 # 6. Protocol surfaces: DSP (ADR 2025-02-12: no breaking changes within a DSP version) and DCP.
-dsp=$(changed_match '^(edc-extensions/dsp/|edc-extensions/dataspace-protocol/|spi/dsp-spi-08/).*src/main/')
+dsp=$(changed_match '^(edc-extensions/dsp/|edc-extensions/dataspace-protocol/).*src/main/')
 [ -n "$dsp" ] && finding HIGH "DSP implementation changed ($(echo "$dsp" | wc -l | tr -d ' ') files): verify wire compatibility per ADR 2025-02-12; run -DincludeTags=CompatibilityTest and the dsp-tck-tests"
 dcp=$(changed_match '^edc-extensions/(dcp|bdrs-client|did-document)/.*src/main/')
 [ -n "$dcp" ] && finding HIGH "Identity/DCP implementation changed ($(echo "$dcp" | wc -l | tr -d ' ') files): run dcp-tests and dcp-tck-tests"

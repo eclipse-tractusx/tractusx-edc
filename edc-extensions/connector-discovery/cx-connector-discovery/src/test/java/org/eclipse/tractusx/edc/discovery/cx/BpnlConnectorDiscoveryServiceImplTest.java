@@ -35,24 +35,19 @@ import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.result.Result;
 import org.eclipse.edc.web.spi.exception.BadGatewayException;
 import org.eclipse.edc.web.spi.exception.InvalidRequestException;
-import org.eclipse.tractusx.edc.discovery.cx.service.BpnlAndDsp08ConnectorDiscoveryServiceImpl;
+import org.eclipse.tractusx.edc.discovery.cx.service.BpnlConnectorDiscoveryServiceImpl;
 import org.eclipse.tractusx.edc.discovery.spi.CacheConfig;
 import org.eclipse.tractusx.edc.discovery.spi.ConnectorDiscoveryRequest;
 import org.eclipse.tractusx.edc.discovery.spi.ConnectorParamsDiscoveryRequest;
 import org.eclipse.tractusx.edc.spi.identity.mapper.BdrsClient;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.ArgumentsProvider;
-import org.junit.jupiter.params.provider.ArgumentsSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Clock;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.stream.Stream;
 
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,7 +55,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.eclipse.edc.connector.controlplane.catalog.spi.CatalogRequest.CATALOG_REQUEST_COUNTER_PARTY_ADDRESS;
 import static org.eclipse.edc.connector.controlplane.catalog.spi.CatalogRequest.CATALOG_REQUEST_COUNTER_PARTY_ID;
 import static org.eclipse.edc.connector.controlplane.catalog.spi.CatalogRequest.CATALOG_REQUEST_PROTOCOL;
-import static org.junit.jupiter.params.provider.Arguments.of;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -71,7 +65,7 @@ import static org.mockito.Mockito.when;
  * This class only tests the delta to the default service implementation, basically all error cases are mainly handled
  * there, so this concentrates on positive test cases.
  */
-class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
+class BpnlConnectorDiscoveryServiceImplTest {
 
     private final BdrsClient bdrsClient = mock();
     private final DidResolverRegistry didResolver = mock();
@@ -81,7 +75,7 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
     private final Clock clock = Clock.systemUTC();
     private final Monitor monitor = mock();
 
-    private final BpnlAndDsp08ConnectorDiscoveryServiceImpl testee = new BpnlAndDsp08ConnectorDiscoveryServiceImpl(
+    private final BpnlConnectorDiscoveryServiceImpl testee = new BpnlConnectorDiscoveryServiceImpl(
             bdrsClient, httpClient, didResolver, mapper, new CacheConfig(1000, clock), monitor);
 
     private static final String TEST_DID = "did:web:providerdid";
@@ -91,7 +85,6 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
     private static final String TEST_ADDRESS_2 = "http://example.org/c3/api/v1/dsp";
 
     private static final String VERSION_PROTOCOL_NEW = "dataspace-protocol-http:2025-1";
-    private static final String VERSION_PROTOCOL_OLD = "dataspace-protocol-http";
 
     private static final DidDocument RETURNED_DOCUMENT = DidDocument.Builder.newInstance()
             .id(TEST_DID)
@@ -141,45 +134,32 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
 
     @ParameterizedTest
     @ValueSource(strings = { TEST_DID, TEST_BPNL })
-    void discoverVersionParams_shouldReturnDsp08_whenDidDsp2025NotAvailable(String counterPartyId) {
+    void discoverVersionParams_shouldReturnFailure_whenOnlyDsp08Available(String counterPartyId) {
         var paramsDiscoveryRequest = new ConnectorParamsDiscoveryRequest(counterPartyId, TEST_ADDRESS);
 
-        when(bdrsClient.resolveBpn(counterPartyId))
-                .thenReturn(TEST_BPNL);
         when(httpClient.executeAsync(any(), any()))
                 .thenReturn(CompletableFuture.completedFuture(
                         dummyResponseBuilder(ONLY_OLD_VERSION_METADATA.toString()).build()));
 
-        var expectedJson = Json.createObjectBuilder()
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_BPNL)
-                .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_OLD)
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, TEST_ADDRESS)
-                .build();
-
-        var response = testee.discoverVersionParams(paramsDiscoveryRequest).join();
-
-        assertThat(response).isEqualTo(expectedJson);
+        assertThatThrownBy(() -> testee.discoverVersionParams(paramsDiscoveryRequest).join())
+                .isInstanceOf(CompletionException.class)
+                .hasCauseInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("The counterparty does not support any of the expected protocol versions");
     }
 
     @Test
-    void discoverVersionParams_shouldReturnDsp08_whenMetadataEndpointIsAccessControlled() {
+    void discoverVersionParams_shouldReturnFailure_whenMetadataEndpointIsAccessControlled() {
         var paramsDiscoveryRequest = new ConnectorParamsDiscoveryRequest(TEST_DID, TEST_ADDRESS);
 
-        when(bdrsClient.resolveBpn(TEST_DID))
-                .thenReturn(TEST_BPNL);
         when(httpClient.executeAsync(any(), any()))
                 .thenReturn(CompletableFuture.completedFuture(
                         dummyResponseBuilder(401, "Unauthorized", "Unauthorized").build()));
 
-        var expectedJson = Json.createObjectBuilder()
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_BPNL)
-                .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_OLD)
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, TEST_ADDRESS)
-                .build();
-
-        var response = testee.discoverVersionParams(paramsDiscoveryRequest).join();
-
-        assertThat(response).isEqualTo(expectedJson);
+        assertThatThrownBy(() -> testee.discoverVersionParams(paramsDiscoveryRequest).join())
+                .isInstanceOf(CompletionException.class)
+                .hasCauseInstanceOf(BadGatewayException.class)
+                .hasMessageContaining("Counterparty well-known endpoint has failed with status")
+                .hasMessageContaining("401");
     }
 
     @Test
@@ -215,46 +195,19 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
 
 
     @Test
-    void discoverVersionParams_shouldReturnFailure_whenBpnlNotResolvable() {
-        var paramsDiscoveryRequest = new ConnectorParamsDiscoveryRequest(TEST_DID, TEST_ADDRESS);
-
-        when(bdrsClient.resolveDid(paramsDiscoveryRequest.counterPartyId()))
-                .thenReturn(null);
-        when(httpClient.executeAsync(any(), any()))
-                .thenReturn(CompletableFuture.completedFuture(
-                        dummyResponseBuilder(ONLY_OLD_VERSION_METADATA.toString()).build()));
-
-        assertThatThrownBy(() -> testee.discoverVersionParams(paramsDiscoveryRequest).join())
-                .isInstanceOf(CompletionException.class)
-                .hasCauseInstanceOf(InvalidRequestException.class)
-                .hasMessageContaining("found for identifier");
-    }
-
-    @ParameterizedTest
-    @ArgumentsSource(VersionMetadataProvider.class)
-    void discoverVersionParams_shouldReturnFailure_whenUnknownIdentifierUsed(JsonObject versionMetadata) {
+    void discoverVersionParams_shouldReturnFailure_whenUnknownIdentifierUsed() {
         var paramsDiscoveryRequest = new ConnectorParamsDiscoveryRequest(TEST_UNKNOWN_IDENTIFIER, TEST_ADDRESS);
 
         when(bdrsClient.resolveDid(paramsDiscoveryRequest.counterPartyId()))
                 .thenReturn(null);
         when(httpClient.executeAsync(any(), any()))
                 .thenReturn(CompletableFuture.completedFuture(
-                        dummyResponseBuilder(versionMetadata.toString()).build()));
+                        dummyResponseBuilder(STANDARD_VERSION_METADATA.toString()).build()));
 
         assertThatThrownBy(() -> testee.discoverVersionParams(paramsDiscoveryRequest).join())
                 .isInstanceOf(CompletionException.class)
                 .hasCauseInstanceOf(InvalidRequestException.class)
                 .hasMessageContaining("found for identifier");
-    }
-
-    private static class VersionMetadataProvider implements ArgumentsProvider {
-        @Override
-        public Stream<? extends Arguments> provideArguments(ExtensionContext context) {
-            return Stream.of(
-                    of(STANDARD_VERSION_METADATA),
-                    of(ONLY_OLD_VERSION_METADATA)
-            );
-        }
     }
 
     @Test
@@ -278,19 +231,13 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
 
     @ParameterizedTest
     @ValueSource(strings = { TEST_DID, TEST_BPNL })
-    void discoverConnectors_shouldReturnExpectedValues_StandardCall(String counterPartyId) {
+    void discoverConnectors_shouldOmitConnectorsWithoutDsp2025_StandardCall(String counterPartyId) {
         var connectorDiscoveryRequest = new ConnectorDiscoveryRequest(counterPartyId, emptyList());
 
         var expectedJson1 = Json.createObjectBuilder()
                 .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_DID)
                 .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_NEW)
                 .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, TEST_ADDRESS + "/somePath")
-                .build();
-
-        var expectedJson2 = Json.createObjectBuilder()
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_BPNL)
-                .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_OLD)
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, TEST_ADDRESS_2)
                 .build();
 
         when(didResolver.resolve(any())).thenReturn(Result.success(RETURNED_DOCUMENT));
@@ -301,15 +248,12 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
                         dummyResponseBuilder(ONLY_OLD_VERSION_METADATA.toString()).build()));
         when(bdrsClient.resolveDid(TEST_BPNL))
                 .thenReturn(TEST_DID);
-        when(bdrsClient.resolveBpn(TEST_DID))
-                .thenReturn(TEST_BPNL);
 
         var response = testee.discoverConnectors(connectorDiscoveryRequest).join();
 
         var returnedData = response.getValuesAs(JsonObject.class);
 
-        assertThat(returnedData.size()).isEqualTo(2);
-        assertThat(returnedData).containsExactly(expectedJson1, expectedJson2);
+        assertThat(returnedData).containsExactly(expectedJson1);
 
         verify(didResolver, times(1)).resolve(TEST_DID);
         verify(httpClient, times(2)).executeAsync(any(), any());
@@ -317,7 +261,7 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
 
     @ParameterizedTest
     @ValueSource(strings = { TEST_DID, TEST_BPNL })
-    void discoverConnectors_shouldReturnExpectedValues_WithKnownConnectorsProvided(String counterPartId) {
+    void discoverConnectors_shouldOmitConnectorsWithoutDsp2025_WithKnownConnectorsProvided(String counterPartId) {
         var additionalOne = "http://example.com/connector_additional/api/dsp";
         var additionalTwo = "http://example.com/connector_extra/api/v1/dsp";
 
@@ -330,21 +274,9 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
                 .build();
 
         var expectedJson2 = Json.createObjectBuilder()
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_BPNL)
-                .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_OLD)
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, TEST_ADDRESS_2)
-                .build();
-
-        var expectedJson3 = Json.createObjectBuilder()
                 .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_DID)
                 .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_NEW)
                 .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, additionalOne + "/somePath")
-                .build();
-
-        var expectedJson4 = Json.createObjectBuilder()
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ID, TEST_BPNL)
-                .add(CATALOG_REQUEST_PROTOCOL, VERSION_PROTOCOL_OLD)
-                .add(CATALOG_REQUEST_COUNTER_PARTY_ADDRESS, additionalTwo)
                 .build();
 
         when(didResolver.resolve(any())).thenReturn(Result.success(RETURNED_DOCUMENT));
@@ -359,16 +291,12 @@ class BpnlAndDsp08ConnectorDiscoveryServiceImplTest {
                         dummyResponseBuilder(ONLY_OLD_VERSION_METADATA.toString()).build()));
         when(bdrsClient.resolveDid(TEST_BPNL))
                 .thenReturn(TEST_DID);
-        when(bdrsClient.resolveBpn(TEST_DID))
-                .thenReturn(TEST_BPNL)
-                .thenReturn(TEST_BPNL);
 
         var response = testee.discoverConnectors(connectorDiscoveryRequest).join();
 
         var returnedData = response.getValuesAs(JsonObject.class);
 
-        assertThat(returnedData.size()).isEqualTo(4);
-        assertThat(returnedData).containsExactly(expectedJson1, expectedJson2, expectedJson3, expectedJson4);
+        assertThat(returnedData).containsExactly(expectedJson1, expectedJson2);
 
         verify(didResolver, times(1)).resolve(TEST_DID);
         verify(httpClient, times(4)).executeAsync(any(), any());

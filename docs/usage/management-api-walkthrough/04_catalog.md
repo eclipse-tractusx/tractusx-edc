@@ -85,9 +85,9 @@ as demonstrated in the following example.
 
 ### Catena-X specifics:
 
-For a Catena-X compliant connector runtime, the connector discovery supports the versions `2025-1` and `v0.8` of the
-DSP protocol. As version 0.8 was used with BPNLs instead of DIDs as identifiers, the API supports both identifiers
-at the interface. It does automatic translation between the identifiers using the BDRS data.
+For a Catena-X compliant connector runtime, the connector discovery accepts BPNLs as identifiers in addition to DIDs.
+A BPNL is translated into the DID of the counterparty using the BDRS data. Only version `2025-1` of the DSP protocol is
+supported, connectors that offer DSP `v0.8` only are not returned.
 
 ## Catalog request
 
@@ -132,9 +132,9 @@ The request body is lean. Mandatory properties are:
 - `counterPartyAddress` (formerly `providerUrl`): This property points to the DSP-endpoint of the Data Provider's Control
 Plane. Note, that this parameter differs dependent on the version of DSP used and potentially differs if the counter party 
 uses another implementation of a Connector.
-- `counterPartyId`: Must be the counterParty BPN when DSP 0.8 is used. Must be the counterParty DID when DSP 2025-1 is used.
-- `protocol`: must be a supported protocol by the provider. Usually `"dataspace-protocol-http"` for providers that support
-DSP 0.8 or `"dataspace-protocol-http:2025-1"` for providers that support DSP 2025-1.
+- `counterPartyId`: Must be the counterParty DID.
+- `protocol`: must be a supported protocol by the provider. `"dataspace-protocol-http:2025-1"` for DSP 2025-1, which is
+the only DSP version supported by this connector.
 
 The `querySpec` section is optional and allows the Data Consumer to specify what entries from the catalog shall be returned.
 Apart from the demonstrated query spec fields such as `offset`, `limit`, `sortField` and `sortOrder`, a `querySpec` also allows the

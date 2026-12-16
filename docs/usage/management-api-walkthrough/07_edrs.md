@@ -83,7 +83,7 @@ protocol used on Provider side.
 - In the `policy` section, the Data Consumer specifies the Data Offer for the negotiation. As there may be multiple
   Data Offers for the same DataSet, the Data Consumer must choose one. 
   It must hold an identical copy of the Data Offer's contract policy as provided via the catalog-API in the `hasPolicy` field plus:
-    - `assigner` must hold the identifier (BPN or DID) of the Provider
+    - `assigner` must hold the identifier (DID) of the Provider
     - `target` must be the id of the Connector Asset/dcat:DataSet that the offer was made for.
 
 This request synchronously returns a server-generated `negotiationId` that could be used to get the state of the negotiation.

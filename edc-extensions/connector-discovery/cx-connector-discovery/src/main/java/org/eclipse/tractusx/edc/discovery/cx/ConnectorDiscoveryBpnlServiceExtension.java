@@ -29,7 +29,7 @@ import org.eclipse.edc.runtime.metamodel.annotation.Setting;
 import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.system.ServiceExtension;
 import org.eclipse.edc.spi.types.TypeManager;
-import org.eclipse.tractusx.edc.discovery.cx.service.BpnlAndDsp08ConnectorDiscoveryServiceImpl;
+import org.eclipse.tractusx.edc.discovery.cx.service.BpnlConnectorDiscoveryServiceImpl;
 import org.eclipse.tractusx.edc.discovery.spi.CacheConfig;
 import org.eclipse.tractusx.edc.discovery.spi.ConnectorDiscoveryService;
 import org.eclipse.tractusx.edc.spi.identity.mapper.BdrsClient;
@@ -39,8 +39,8 @@ import java.time.Clock;
 import static org.eclipse.tractusx.edc.discovery.ConnectorDiscoveryExtension.DEFAULT_CACHE_EXPIRY_MS;
 import static org.eclipse.tractusx.edc.discovery.ConnectorDiscoveryExtension.TX_EDC_CONNECTOR_DISCOVERY_CACHE_EXPIRY;
 
-@Extension(value = ConnectorDiscoveryBpnlAndDsp08ServiceExtension.NAME)
-public class ConnectorDiscoveryBpnlAndDsp08ServiceExtension implements ServiceExtension {
+@Extension(value = ConnectorDiscoveryBpnlServiceExtension.NAME)
+public class ConnectorDiscoveryBpnlServiceExtension implements ServiceExtension {
 
     public static final String NAME = "Default Connector Discovery Service Extension";
 
@@ -68,7 +68,7 @@ public class ConnectorDiscoveryBpnlAndDsp08ServiceExtension implements ServiceEx
 
     @Provider
     public ConnectorDiscoveryService connectorDiscoveryService() {
-        return new BpnlAndDsp08ConnectorDiscoveryServiceImpl(
+        return new BpnlConnectorDiscoveryServiceImpl(
                 bdrsClient, httpClient, didResolver, typeManager.getMapper(),
                 new CacheConfig(connectorDiscoveryCacheExpiry, clock), monitor);
     }
