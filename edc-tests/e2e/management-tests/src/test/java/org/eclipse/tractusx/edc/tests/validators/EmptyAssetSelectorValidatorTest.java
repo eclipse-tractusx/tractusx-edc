@@ -1,5 +1,6 @@
 /********************************************************************************
  * Copyright (c) 2025 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2026 Cofinity-X GmbH
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -37,14 +38,12 @@ import java.util.Map;
 import static io.restassured.http.ContentType.JSON;
 import static jakarta.json.Json.createArrayBuilder;
 import static jakarta.json.Json.createObjectBuilder;
-import static org.eclipse.edc.connector.controlplane.contract.spi.types.offer.ContractDefinition.CONTRACT_DEFINITION_ACCESSPOLICY_ID;
 import static org.eclipse.edc.connector.controlplane.contract.spi.types.offer.ContractDefinition.CONTRACT_DEFINITION_ASSETS_SELECTOR;
-import static org.eclipse.edc.connector.controlplane.contract.spi.types.offer.ContractDefinition.CONTRACT_DEFINITION_CONTRACTPOLICY_ID;
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.CONTEXT;
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.ID;
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.TYPE;
+import static org.eclipse.edc.spi.constants.CoreConstants.EDC_CONNECTOR_MANAGEMENT_CONTEXT_V2;
 import static org.eclipse.edc.spi.constants.CoreConstants.EDC_NAMESPACE;
-import static org.eclipse.edc.spi.constants.CoreConstants.EDC_PREFIX;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.PROVIDER_BPN;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.PROVIDER_DID;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.PROVIDER_NAME;
@@ -105,9 +104,9 @@ public class EmptyAssetSelectorValidatorTest {
         var assetSelector = Json.createArrayBuilder()
                 .add(createObjectBuilder()
                         .add(TYPE, "Criterion")
-                        .add(EDC_NAMESPACE + "operandLeft", EDC_NAMESPACE + "id")
-                        .add(EDC_NAMESPACE + "operator", "=")
-                        .add(EDC_NAMESPACE + "operandRight", "assetId")
+                        .add("operandLeft", EDC_NAMESPACE + "id")
+                        .add("operator", "=")
+                        .add("operandRight", "assetId")
                         .build())
                 .build();
 
@@ -117,18 +116,17 @@ public class EmptyAssetSelectorValidatorTest {
 
     private ValidatableResponse createContractDefinitionRequest(String definitionId, String accessPolicyId, String contractPolicyId, JsonArray criterionArray) {
         var requestBody = createObjectBuilder()
-                .add(CONTEXT, createObjectBuilder().add(EDC_PREFIX, EDC_NAMESPACE))
+                .add(CONTEXT, createArrayBuilder().add(EDC_CONNECTOR_MANAGEMENT_CONTEXT_V2))
                 .add(ID, definitionId)
-                .add(TYPE, EDC_NAMESPACE + "ContractDefinition")
-                .add(CONTRACT_DEFINITION_ACCESSPOLICY_ID, accessPolicyId)
-                .add(CONTRACT_DEFINITION_CONTRACTPOLICY_ID, contractPolicyId);
+                .add(TYPE, "ContractDefinition")
+                .add("accessPolicyId", accessPolicyId)
+                .add("contractPolicyId", contractPolicyId);
 
         if (criterionArray != null) {
-            requestBody.add(CONTRACT_DEFINITION_ASSETS_SELECTOR, criterionArray);
+            requestBody.add("assetsSelector", criterionArray);
         }
 
         return PROVIDER.baseManagementRequest()
-                .basePath("/v3")
                 .contentType(JSON)
                 .body(requestBody.build())
                 .when()
