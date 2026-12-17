@@ -29,17 +29,21 @@ import org.apache.kafka.common.resource.PatternType;
 import org.apache.kafka.common.resource.ResourceType;
 import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.result.Result;
+import org.eclipse.edc.spi.security.Vault;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -57,17 +61,20 @@ class KafkaAclServiceImplTest {
     private static final String GROUP_PREFIX = "test-group-prefix";
     private static final String TRANSFER_PROCESS_ID = "test-transfer-process-id";
 
+    private static final String OTHER_TRANSFER_PROCESS_ID = "other-transfer-process-id";
+
     private final Monitor monitor = mock();
     private final Admin mockAdmin = mock();
     private final AdminClientFactory adminClientFactory = mock();
+    private final Vault vault = vaultWithMemory();
+    private final Properties kafkaProperties = new Properties();
     private KafkaAclServiceImpl aclService;
 
     @BeforeEach
     void setUp() {
-        var kafkaProperties = new Properties();
         kafkaProperties.put("bootstrap.servers", "localhost:9092");
         when(adminClientFactory.createAdmin(any(Properties.class))).thenReturn(mockAdmin);
-        aclService = new KafkaAclServiceImpl(kafkaProperties, monitor, adminClientFactory);
+        aclService = new KafkaAclServiceImpl(kafkaProperties, monitor, vault, adminClientFactory);
     }
 
     @Test
@@ -172,6 +179,73 @@ class KafkaAclServiceImplTest {
         Result<Void> secondRevoke = aclService.revokeAclsForTransferProcess(TRANSFER_PROCESS_ID);
         assertThat(secondRevoke.succeeded()).isTrue();
         verify(adminClientFactory, times(2)).createAdmin(any()); // still 2, no extra call
+    }
+
+    @Test
+    void revokeAclsForTransferProcess_shouldKeepAcls_whenAnotherTransferStillHoldsThem() throws Exception {
+        // Two transfers of the same asset: same OAuth client, so the very same ACL bindings
+        setupSuccessfulCreate();
+        setupSuccessfulDelete();
+        aclService.createAclsForSubject(OAUTH_SUBJECT, TOPIC, GROUP_PREFIX, TRANSFER_PROCESS_ID);
+        aclService.createAclsForSubject(OAUTH_SUBJECT, TOPIC, GROUP_PREFIX, OTHER_TRANSFER_PROCESS_ID);
+
+        Result<Void> first = aclService.revokeAclsForTransferProcess(TRANSFER_PROCESS_ID);
+
+        assertThat(first.succeeded()).isTrue();
+        // The other transfer is still running: revoking here would cut off its access
+        verify(mockAdmin, never()).deleteAcls(anyCollection());
+
+        Result<Void> last = aclService.revokeAclsForTransferProcess(OTHER_TRANSFER_PROCESS_ID);
+
+        assertThat(last.succeeded()).isTrue();
+        verify(mockAdmin, times(1)).deleteAcls(anyCollection());
+    }
+
+    @Test
+    void revokeAclsForTransferProcess_shouldStillRevoke_afterRuntimeRestart() throws Exception {
+        setupSuccessfulCreate();
+        setupSuccessfulDelete();
+        aclService.createAclsForSubject(OAUTH_SUBJECT, TOPIC, GROUP_PREFIX, TRANSFER_PROCESS_ID);
+
+        // A new instance stands for a restarted data plane: it has no in-memory state, only the vault
+        var restarted = new KafkaAclServiceImpl(kafkaProperties, monitor, vault, adminClientFactory);
+        Result<Void> result = restarted.revokeAclsForTransferProcess(TRANSFER_PROCESS_ID);
+
+        assertThat(result.succeeded()).isTrue();
+        verify(mockAdmin).deleteAcls(anyCollection());
+    }
+
+    @Test
+    void revokeAclsForSubject_shouldRevoke_evenWithTransfersHoldingThem() throws Exception {
+        setupSuccessfulCreate();
+        setupSuccessfulDelete();
+        aclService.createAclsForSubject(OAUTH_SUBJECT, TOPIC, GROUP_PREFIX, TRANSFER_PROCESS_ID);
+
+        // This is the "the asset is gone" path: access ends for everyone, holders or not
+        Result<Void> result = aclService.revokeAclsForSubject(OAUTH_SUBJECT, TOPIC, GROUP_PREFIX);
+
+        assertThat(result.succeeded()).isTrue();
+        verify(mockAdmin).deleteAcls(anyCollection());
+        // And nothing is left behind that would make a later revoke delete them again
+        Result<Void> afterwards = aclService.revokeAclsForTransferProcess(TRANSFER_PROCESS_ID);
+        assertThat(afterwards.succeeded()).isTrue();
+        verify(mockAdmin, times(1)).deleteAcls(anyCollection());
+    }
+
+    /** A vault that remembers: the records this service keeps there are the point of these tests. */
+    private static Vault vaultWithMemory() {
+        Map<String, String> secrets = new HashMap<>();
+        Vault vault = mock();
+        when(vault.resolveSecret(anyString())).thenAnswer(i -> secrets.get(i.<String>getArgument(0)));
+        when(vault.storeSecret(anyString(), anyString())).thenAnswer(i -> {
+            secrets.put(i.getArgument(0), i.getArgument(1));
+            return Result.success();
+        });
+        when(vault.deleteSecret(anyString())).thenAnswer(i -> {
+            secrets.remove(i.<String>getArgument(0));
+            return Result.success();
+        });
+        return vault;
     }
 
     private void setupSuccessfulCreate() throws ExecutionException, InterruptedException {

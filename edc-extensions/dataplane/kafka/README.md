@@ -281,6 +281,14 @@ When `edc.dataplane.kafka.acl.enabled=true`:
    use.
 3. On suspend/terminate, the ACLs are revoked immediately — closing the access window even before the
    token expires. On resume they are re-created.
+4. Because the principal comes from the OAuth2 client of the asset, every transfer of the same asset
+   with the same topic and group prefix produces the *same* ACL bindings. The extension therefore keeps
+   two records in the Vault — `kafka-acl-grant-<transferProcessId>` (what was granted for that
+   transfer) and `kafka-acl-holders-<hash>` (which transfers hold one set of bindings) — and deletes
+   the bindings from the broker only when the last transfer holding them ends. Keeping this in the
+   Vault rather than in memory also means a data plane restart does not leave stale bindings behind.
+   Revoking by subject (`revokeAclsForSubject`) is unconditional: it drops the bindings and both
+   records regardless of holders.
 
 ### Transport encryption (SASL_SSL)
 
@@ -333,6 +341,8 @@ particular [Modules, Runtimes, and Components](https://eclipse-edc.github.io/doc
 
 **ACL issues** (only when ACL management is enabled)
 - Verify the admin client has superuser privileges in Kafka.
+- Verify the data plane can write to the Vault: the ACL holder records live there, and without them
+  bindings are neither shared between transfers nor cleaned up after a restart.
 - Confirm the JWT contains a `sub` claim (used as the Kafka principal).
 - Check that the Kafka broker has an authorizer configured (`StandardAuthorizer`).
 

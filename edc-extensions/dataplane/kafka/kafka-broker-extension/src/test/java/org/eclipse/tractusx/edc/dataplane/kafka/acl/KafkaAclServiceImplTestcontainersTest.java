@@ -45,6 +45,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.eclipse.edc.spi.monitor.ConsoleMonitor;
 import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.result.Result;
+import org.eclipse.edc.spi.security.Vault;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,9 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.time.Duration;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Predicate;
@@ -63,6 +66,9 @@ import java.util.function.Predicate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @Testcontainers
 class KafkaAclServiceImplTestcontainersTest {
@@ -111,7 +117,19 @@ class KafkaAclServiceImplTestcontainersTest {
         adminClient = Admin.create(adminProperties);
 
         Monitor monitor = new ConsoleMonitor();
-        aclService = new KafkaAclServiceImpl(adminProperties, monitor);
+        // The service records in the vault which transfers hold which ACLs; here an in-memory map does
+        Map<String, String> secrets = new HashMap<>();
+        Vault vault = mock();
+        when(vault.resolveSecret(anyString())).thenAnswer(i -> secrets.get(i.<String>getArgument(0)));
+        when(vault.storeSecret(anyString(), anyString())).thenAnswer(i -> {
+            secrets.put(i.getArgument(0), i.getArgument(1));
+            return Result.success();
+        });
+        when(vault.deleteSecret(anyString())).thenAnswer(i -> {
+            secrets.remove(i.<String>getArgument(0));
+            return Result.success();
+        });
+        aclService = new KafkaAclServiceImpl(adminProperties, monitor, vault);
 
         NewTopic newTopic = new NewTopic(TEST_TOPIC, 1, (short) 1);
         CreateTopicsResult createResult = adminClient.createTopics(List.of(newTopic));

@@ -113,7 +113,8 @@ public class KafkaBrokerExtension implements ServiceExtension {
         if (!Boolean.parseBoolean(context.getSetting(ACL_ENABLED, "false"))) {
             return null;
         }
-        return new KafkaAclServiceImpl(buildAdminProperties(context), context.getMonitor());
+        // The vault holds which transfers hold which ACLs: see KafkaAclServiceImpl
+        return new KafkaAclServiceImpl(buildAdminProperties(context), context.getMonitor(), vault);
     }
 
     private Properties buildAdminProperties(ServiceExtensionContext context) {
