@@ -644,10 +644,7 @@ html::-webkit-scrollbar-thumb:hover {
   color: var(--tx-link);
 }
 
-/* Hover on a page in the index: a soft gold row, gold text that slides in a little */
-.md-nav--primary .md-nav__link .md-ellipsis {
-  transition: transform 0.18s var(--tx-ease);
-}
+/* Hover on a page in the index: a soft gold row */
 
 .md-nav--primary .md-nav__link:not(.md-nav__link--active):not(.md-nav__container):hover {
   background-color: color-mix(in srgb, var(--tx-accent) 7%, transparent);
@@ -661,18 +658,10 @@ html::-webkit-scrollbar-thumb:hover {
   transition: none;
 }
 
-.md-nav--primary .md-nav__link:not(.md-nav__link--active):not(.md-nav__container):hover > .md-ellipsis {
-  transform: translateX(3px);
-}
-
 /* Section labels without a page of their own ("Deep dives", …) are not links: no hover row */
 [dir] .md-nav--primary .md-nav__item--section > label.md-nav__link:hover {
   background: none;
   color: var(--md-default-fg-color--light);
-}
-
-[dir] .md-nav--primary .md-nav__item--section > label.md-nav__link:hover > .md-ellipsis {
-  transform: none;
 }
 
 @media screen and (min-width: 76.25em) {
@@ -2255,15 +2244,52 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-
-/* Fix: a section heading row with sub-pages (the lifted, sticky heading) kept the page
-   background on its container, so the gold selected row showed the page colour (black in
-   the dark scheme) behind the text. Keep it opaque for the sticky header, but gold. */
-[dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container:has(> .md-nav__link--active),
-[dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container:has(> a.md-nav__link:active) {
-  background-color: color-mix(in srgb, var(--tx-accent) 20%, var(--md-default-bg-color));
-  box-shadow: inset 3px 0 0 var(--tx-accent);
+/* ── Index rows: exactly one element paints a row ─────────────────────────────
+   A row is a link, or a wrapper (.md-nav__container) around a link and an arrow. The
+   hover, pressed and selected looks are painted by the row alone; whatever sits inside it
+   (the text, the wrapped link, the arrow) stays transparent and is never moved or put on
+   a layer of its own, so no page-coloured box can show behind the text of a selected row. */
+[dir] .md-nav--primary .md-nav__link .md-ellipsis,
+[dir] .md-nav--primary .md-nav__container > .md-nav__link,
+[dir] .md-nav--primary .md-nav__container > .md-nav__link:is(:hover, :focus, :active) {
+  background: none !important;
+  box-shadow: none !important;
+  transform: none;
 }
-[dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container > .md-nav__link {
+
+/* The text of the index is never selected (see user-select above), also not by a browser
+   that ignores that on a double click or a drag. */
+.md-nav--primary .md-nav__link ::selection,
+.md-nav--primary .md-nav__link::selection {
   background-color: transparent;
+  color: inherit;
+}
+
+@media screen and (min-width: 76.25em) {
+  /* The tab's title ("Home", …), its guide line and its pages share one left edge, so
+     the title lines up with the pages below it, selected or not. */
+  [dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav > .md-nav__list {
+    padding-left: 0;
+  }
+
+  [dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+    margin: 0 0 0.4rem;
+    padding: 0;
+    border-bottom: 1px solid var(--tx-border);
+  }
+
+  /* The title is one row: its link (or its text, when the tab has no page of its own)
+     carries the same padding as a page, plus the width of the guide line. */
+  [dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link:not(.md-nav__container),
+  [dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container > a.md-nav__link {
+    padding: 0.45rem 0.6rem 0.45rem calc(0.6rem + 1px);
+  }
+
+  /* On the tab's own page the title is the selected row. It stays opaque, because it
+     sticks to the top while the pages scroll under it. */
+  [dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container:has(> .md-nav__link--active),
+  [dir] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link.md-nav__container:has(> a.md-nav__link:active) {
+    background-color: color-mix(in srgb, var(--tx-accent) 20%, var(--md-default-bg-color));
+    box-shadow: inset 3px 0 0 var(--tx-accent);
+  }
 }
