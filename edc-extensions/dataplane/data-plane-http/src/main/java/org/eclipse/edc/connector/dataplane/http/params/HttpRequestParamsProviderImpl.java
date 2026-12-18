@@ -40,9 +40,8 @@ public class HttpRequestParamsProviderImpl implements HttpRequestParamsProvider 
     private final List<HttpParamsDecorator> sinkDecorators = new ArrayList<>();
 
     public HttpRequestParamsProviderImpl(Vault vault, TypeManager typeManager) {
-        var commonHttpParamsDecorator = new BaseCommonHttpParamsDecorator(vault, typeManager);
-        registerSinkDecorator(commonHttpParamsDecorator);
-        registerSourceDecorator(commonHttpParamsDecorator);
+        registerSinkDecorator(new BaseCommonHttpParamsDecorator(null, typeManager));
+        registerSourceDecorator(new BaseCommonHttpParamsDecorator(vault, typeManager));
         registerSourceDecorator(new BaseSourceHttpParamsDecorator());
         registerSinkDecorator(new BaseSinkHttpParamsDecorator());
     }

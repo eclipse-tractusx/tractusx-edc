@@ -39,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class HttpRequestParamsProviderImplTest {
@@ -92,6 +93,36 @@ class HttpRequestParamsProviderImplTest {
 
         assertThat(params.getHeaders()).containsEntry("test-auth-key", "test-secret");
         verify(vault).resolveSecret(anyString());
+    }
+
+    @Test
+    void verifySinkSecretFromAddressIsUsed() {
+        var dataAddress = HttpDataAddress.Builder.newInstance()
+                .authKey("test-auth-key")
+                .authCode("test-auth-code")
+                .baseUrl("http://some.base.url")
+                .build();
+        var request = createSinkRequest(dataAddress);
+
+        var params = provider.provideSinkParams(request);
+
+        assertThat(params.getHeaders()).containsEntry("test-auth-key", "test-auth-code");
+    }
+
+    @Test
+    void sinkDoesNotResolveSecretFromVault() {
+        var secretName = "test-secret-name";
+        var dataAddress = HttpDataAddress.Builder.newInstance()
+                .authKey("test-auth-key")
+                .secretName(secretName)
+                .baseUrl("http://test.base.url")
+                .build();
+        when(vault.resolveSecret(secretName)).thenReturn("test-secret");
+        var request = createSinkRequest(dataAddress);
+
+        assertThatExceptionOfType(EdcException.class).isThrownBy(() -> provider.provideSinkParams(request))
+                .withMessageContaining("'authCode' property is missing in the destination");
+        verifyNoInteractions(vault);
     }
 
     @Test
@@ -174,6 +205,14 @@ class HttpRequestParamsProviderImplTest {
         return DataFlowStartMessage.Builder.newInstance()
                 .destinationDataAddress(DataAddress.Builder.newInstance().type("test-type").build())
                 .sourceDataAddress(source)
+                .processId(UUID.randomUUID().toString())
+                .build();
+    }
+
+    private DataFlowStartMessage createSinkRequest(DataAddress destination) {
+        return DataFlowStartMessage.Builder.newInstance()
+                .destinationDataAddress(destination)
+                .sourceDataAddress(HttpDataAddress.Builder.newInstance().baseUrl("http://source").build())
                 .processId(UUID.randomUUID().toString())
                 .build();
     }

@@ -27,6 +27,7 @@ import org.eclipse.edc.spi.EdcException;
 import org.eclipse.edc.spi.security.Vault;
 import org.eclipse.edc.spi.types.TypeManager;
 import org.eclipse.edc.spi.types.domain.transfer.DataFlowStartMessage;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
@@ -35,10 +36,15 @@ import static java.lang.String.format;
 
 public class BaseCommonHttpParamsDecorator implements HttpParamsDecorator {
 
+    @Nullable
     private final Vault vault;
     private final TypeManager typeManager;
 
-    public BaseCommonHttpParamsDecorator(Vault vault, TypeManager typeManager) {
+    /**
+     * Pass {@code null} as vault for sinks. A destination address can be set by the counterparty, so resolving its
+     * {@code secretName} from the local vault would send any vault secret to a foreign endpoint.
+     */
+    public BaseCommonHttpParamsDecorator(@Nullable Vault vault, TypeManager typeManager) {
         this.vault = vault;
         this.typeManager = typeManager;
     }
@@ -64,6 +70,8 @@ public class BaseCommonHttpParamsDecorator implements HttpParamsDecorator {
      * If not then use the secret to resolve it from the vault.
      * In the vault the token could be stored directly as a string or in an object within the "token" field (look at the
      * "oauth2-provision" extension for details.)
+     * <p>
+     * Sinks have no vault, because their address comes from the counterparty. So they must set {@code authCode} directly.
      *
      * @param requestId request identifier
      * @param address   address of the data source
@@ -73,6 +81,11 @@ public class BaseCommonHttpParamsDecorator implements HttpParamsDecorator {
         var secret = address.getAuthCode();
         if (secret != null) {
             return secret;
+        }
+
+        if (vault == null) {
+            throw new EdcException(format("DataFlowRequest %s: 'authCode' property is missing in the destination HttpDataAddress. " +
+                    "Destination addresses must set 'authCode' directly, 'secretName' is not resolved from the vault for destinations", requestId));
         }
 
         var secretName = address.getSecretName();
