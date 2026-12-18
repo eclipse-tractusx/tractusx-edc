@@ -27,7 +27,7 @@ dependencies {
     testImplementation(testFixtures(project(":edc-tests:e2e-fixtures")))
 
     testImplementation(libs.edc.junit)
-    testImplementation(libs.edc.dpf.http)
+    testImplementation(project(":edc-extensions:dataplane:data-plane-http"))
     testImplementation(libs.edc.auth.tokenbased)
     testImplementation(libs.edc.spi.dataplane.selector)
     testImplementation(libs.edc.ext.jsonld)

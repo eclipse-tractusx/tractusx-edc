@@ -27,7 +27,7 @@ dependencies {
 
     testImplementation(libs.edc.junit)
     testImplementation(testFixtures(libs.edc.api.management.test.fixtures))
-    testImplementation(libs.edc.dpf.http)
+    testImplementation(project(":edc-extensions:dataplane:data-plane-http"))
     testImplementation(libs.edc.spi.identity.did)
     testImplementation(libs.edc.spi.participant.context.single)
 
