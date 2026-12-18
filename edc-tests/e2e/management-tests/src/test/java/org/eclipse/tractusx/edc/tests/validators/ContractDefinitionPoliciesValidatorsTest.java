@@ -34,12 +34,10 @@ import java.util.Map;
 import static io.restassured.http.ContentType.JSON;
 import static jakarta.json.Json.createArrayBuilder;
 import static jakarta.json.Json.createObjectBuilder;
-import static org.eclipse.edc.connector.controlplane.contract.spi.types.offer.ContractDefinition.CONTRACT_DEFINITION_ACCESSPOLICY_ID;
-import static org.eclipse.edc.connector.controlplane.contract.spi.types.offer.ContractDefinition.CONTRACT_DEFINITION_CONTRACTPOLICY_ID;
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.CONTEXT;
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.ID;
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.TYPE;
-import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.VOCAB;
+import static org.eclipse.edc.spi.constants.CoreConstants.EDC_CONNECTOR_MANAGEMENT_CONTEXT_V2;
 import static org.eclipse.edc.spi.constants.CoreConstants.EDC_NAMESPACE;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.PROVIDER_BPN;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.PROVIDER_DID;
@@ -70,7 +68,6 @@ public class ContractDefinitionPoliciesValidatorsTest {
         var contractPolicyId = PROVIDER.createPolicyDefinition(frameworkPolicy(Map.of(), "use"));
         var contractDefinition = contractDefinition("contract-definition", contractPolicyId, contractPolicyId);
         PROVIDER.baseManagementRequest()
-                .basePath("/v3")
                 .contentType(JSON)
                 .body(contractDefinition)
                 .when()
@@ -89,7 +86,6 @@ public class ContractDefinitionPoliciesValidatorsTest {
 
         var contractDefinition = contractDefinition("contract-definition", accessPolicyId, accessPolicyId);
         PROVIDER.baseManagementRequest()
-                .basePath("/v3")
                 .contentType(JSON)
                 .body(contractDefinition)
                 .when()
@@ -116,14 +112,13 @@ public class ContractDefinitionPoliciesValidatorsTest {
         PROVIDER.createContractDefinition("assetId", "contract-definition", accessPolicyId, contractPolicyId);
 
         var policyDefinition = createObjectBuilder()
-                .add(CONTEXT, createObjectBuilder().add(VOCAB, EDC_NAMESPACE))
+                .add(CONTEXT, createArrayBuilder().add(EDC_CONNECTOR_MANAGEMENT_CONTEXT_V2))
                 .add(TYPE, "PolicyDefinition")
                 .add(ID, contractPolicyId)
                 .add("policy", bpnPolicy(PROVIDER_BPN))
                 .build();
 
         PROVIDER.baseManagementRequest()
-                .basePath("/v3")
                 .contentType(JSON)
                 .body(policyDefinition)
                 .when()
@@ -140,14 +135,13 @@ public class ContractDefinitionPoliciesValidatorsTest {
         PROVIDER.createContractDefinition("assetId", "contract-definition", accessPolicyId, contractPolicyId);
 
         var policyDefinition = createObjectBuilder()
-                .add(CONTEXT, createObjectBuilder().add(VOCAB, EDC_NAMESPACE))
+                .add(CONTEXT, createArrayBuilder().add(EDC_CONNECTOR_MANAGEMENT_CONTEXT_V2))
                 .add(TYPE, "PolicyDefinition")
                 .add(ID, contractPolicyId)
                 .add("policy", frameworkPolicy(Map.of(), "use"))
                 .build();
 
         PROVIDER.baseManagementRequest()
-                .basePath("/v3")
                 .contentType(JSON)
                 .body(policyDefinition)
                 .when()
@@ -158,14 +152,14 @@ public class ContractDefinitionPoliciesValidatorsTest {
 
     private JsonObject contractDefinition(String id, String accessPolicyId, String contractPolicyId) {
         return createObjectBuilder()
-                .add(CONTEXT, createObjectBuilder())
+                .add(CONTEXT, createArrayBuilder().add(EDC_CONNECTOR_MANAGEMENT_CONTEXT_V2))
                 .add(ID, id)
-                .add(TYPE, EDC_NAMESPACE + "ContractDefinition")
-                .add(CONTRACT_DEFINITION_ACCESSPOLICY_ID, accessPolicyId)
-                .add(CONTRACT_DEFINITION_CONTRACTPOLICY_ID, contractPolicyId)
+                .add(TYPE, "ContractDefinition")
+                .add("accessPolicyId", accessPolicyId)
+                .add("contractPolicyId", contractPolicyId)
                 .add("assetsSelector", createArrayBuilder().add(createObjectBuilder()
-                        .add("@type", "CriterionDto")
-                        .add("operandLeft", "https://w3id.org/edc/v0.0.1/ns/id")
+                        .add(TYPE, "Criterion")
+                        .add("operandLeft", EDC_NAMESPACE + "id")
                         .add("operator", "=")
                         .add("operandRight", "asset")))
                 .build();
