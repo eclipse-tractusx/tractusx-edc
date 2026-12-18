@@ -208,8 +208,8 @@ under every API.
   Tractus-X manages EDRs via `/v3/edrs` (negotiate+transfer in one call, cache, auto-refresh). Refresh tokens rotate
   per the Tractus-X Refresh Token Grant profile, and rotated tokens are retired only on acknowledgement (ADR
   2026-08-10).
-- **Identity:** DCP replaced IATP. The connector's `participant.id` / `edc.participant.id` is now the **DID**. Its own
-  BPNL was configured as `participant.bpnl` / `tractusx.edc.participant.bpn` in 0.13 and is no longer needed in 0.14. Self-issued ID tokens come from an
+- **Identity:** DCP replaced IATP. The connector's `participant.id` / `edc.participant.id` is now the **DID**, and
+  the BPNL is `participant.bpnl` / `tractusx.edc.participant.bpn` (since 0.13). Self-issued ID tokens come from an
   STS (remote via DIV, formerly DIM). VPs are fetched from the counterparty's credential service and cached. **BDRS**
   maps BPNL ↔ DID. Trusted issuers are configured under `dcp.trustedIssuers`.
 - **DSP versions:** the connector serves DSP `2025-1` (`dataspace-protocol-http:2025-1`) only. DSP 0.8

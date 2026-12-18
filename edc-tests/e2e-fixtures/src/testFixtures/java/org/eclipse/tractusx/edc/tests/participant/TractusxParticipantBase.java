@@ -157,6 +157,7 @@ public abstract class TractusxParticipantBase extends IdentityParticipant {
                 put("edc.dataplane.api.public.baseurl", "%s/v2/data".formatted(dataPlanePublic.get()));
                 put("edc.policy.validation.enabled", "true");
                 put("edc.participant.context.id", participantContextId);
+                put("tractusx.edc.participant.bpn", getBpn());
                 put("edc.iam.did.web.use.https", "false");
                 put("edc.encryption.strict", "false");
                 put("edc.policy.monitor.period", "PT5S");

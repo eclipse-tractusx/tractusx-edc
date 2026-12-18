@@ -242,6 +242,7 @@ public class DcpPresentationFlowTest {
                 put("tx.edc.iam.dcp.default-scopes.holderIdentifier.alias", "org.eclipse.dspace.dcp.vc.type");
                 put("tx.edc.iam.dcp.default-scopes.holderIdentifier.type", "MembershipCredential");
                 put("tx.edc.iam.dcp.default-scopes.holderIdentifier.operation", "read");
+                put("tractusx.edc.participant.bpn", "bpn");
             }
         });
     }

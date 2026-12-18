@@ -26,9 +26,12 @@ import org.eclipse.edc.participantcontext.single.spi.SingleParticipantContextSup
 import org.eclipse.edc.participantcontext.spi.types.ParticipantContext;
 import org.eclipse.edc.spi.result.ServiceResult;
 import org.eclipse.edc.spi.system.ServiceExtensionContext;
+import org.eclipse.edc.spi.system.configuration.ConfigFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.DATASPACE_PROTOCOL_HTTP_V_2025_1;
@@ -45,6 +48,7 @@ class CxDataspaceProtocolExtensionTest {
     @BeforeEach
     void setup(ServiceExtensionContext context) {
         context.registerService(SingleParticipantContextSupplier.class, participantContextSupplier);
+        when(context.getConfig()).thenReturn(ConfigFactory.fromMap(Map.of("tractusx.edc.participant.bpn", "bpn")));
         when(participantContextSupplier.get()).thenReturn(ServiceResult.success(
                 ParticipantContext.Builder.newInstance().participantContextId("participantContextId").identity(did).build()));
     }
