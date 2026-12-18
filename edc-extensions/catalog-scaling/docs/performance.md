@@ -22,7 +22,7 @@ differently, and what the initial load tests show. For the functional descriptio
 | Assets loaded per request      | **All** assets matching the filter (`limit(MAX_VALUE)`)      | Only the requested page (`offset`/`limit` pushed into SQL)      |
 | Selector evaluation            | Every asset × every authorized contract definition           | `=` / `in` criteria via GIN index probe, rest only on candidates |
 | Paging (`offset`/`limit`)      | Applied **after** all datasets were built (`skip`/`limit`)   | Applied by Postgres, ordered by asset `id` for stable pages     |
-| Control plane CPU and memory   | Grows with number of assets × contract definitions           | Grows with page size                                            |
+| Control plane CPU and memory   | Grows with number of assets × contract definitions           | Depends on distinct policies and matching definitions per page |
 | Horizontal scaling             | Limited, each pod repeats the full work                      | Scales with database capacity                                   |
 
 Measured in the initial load tests (see [Load test results](#load-test-results)): roughly **16× more requests per
@@ -68,41 +68,45 @@ pods does not help much, because every pod repeats the full *A × D* work for ev
 
 ## What This Extension Does Instead
 
-The `ScalingDatasetResolver` keeps the authorization step (resolving which contract definitions the requesting
-participant may see) exactly as upstream, but moves the matching of assets and contract definitions into Postgres:
+The `ScalingDatasetResolver` evaluates the distinct access policies referenced by the participant's contract
+definitions, then moves the matching of authorized definitions and assets into Postgres:
 
 - **Precomputation on write, not on read.** Asset selectors are split into an index-friendly part (`=` and `in`) and
   the remaining criteria by a trigger whenever a contract definition is inserted or updated. The effective properties
   of an asset are stored in a generated column. No catalog request has to repeat this work.
 - **Index probe instead of a full scan.** The `=` / `in` part of each selector is evaluated as a JSON containment check
   against a GIN index on `edc_asset.effective_properties`
-  ([script.sql](../src/main/resources/sql/script.sql), `idx_edc_asset_effective_props_gin`). Only the candidate
+  ([V1_10_0__Add_CatalogFunctions.sql](../../migrations/connector-migration/src/main/resources/migrations/connector/V1_10_0__Add_CatalogFunctions.sql),
+  `idx_edc_asset_effective_props_gin`). Only the candidate
   assets returned by the index are checked against the remaining criteria.
 - **Paging in the database.** `offset`, `limit` and the request filter are part of the SQL query, ordered by asset
   `id` ([ScalingDatasetResolver.java](../src/main/java/org/eclipse/tractusx/edc/catalog/ScalingDatasetResolver.java)).
   Only the requested page of assets travels to the control plane.
-- **Request-scoped temporary table.** The authorized contract definitions are copied in batches into a temporary table
-  that Postgres drops automatically on commit or rollback, and `ANALYZE` gives the query planner accurate statistics.
+- **Read-only queries on the existing tables.** The IDs of the authorized access policies are passed to the SQL
+  function as a single array parameter. Postgres selects the participant's contract definitions with one of these
+  access policies directly from `edc_contract_definitions`, supported by the index
+  `idx_edc_contract_definitions_pcid_access_policy`. No data is copied and nothing is written per request.
+- **No contract definition lookups.** The query returns the IDs and contract policy IDs of the matching contract
+  definitions with each asset, so offers are built without reading contract definitions again. Each distinct contract
+  policy is loaded only once per request.
 
 ```mermaid
 flowchart LR
     subgraph CP["Control plane JVM (light work)"]
         direction TB
-        R["Catalog request<br/>offset=o, limit=l"] --> CDR["Resolve authorized<br/>contract definitions (D)"]
-        CDR --> COPY["Copy D into<br/>temporary table"]
-        COPY --> Q["Call<br/>edc_find_matching_assets_page"]
+        R["Catalog request<br/>offset=o, limit=l"] --> CDR["Resolve authorized<br/>access policies"]
+        CDR --> Q["Call edc_find_matching_assets_page<br/>with authorized access policy IDs"]
         Q --> DS["Build datasets<br/>for <b>l</b> assets only"]
     end
     subgraph DB["Postgres (does the matching)"]
         direction TB
-        TMP[("temp table<br/>authorized definitions<br/>+ split selectors")]
+        CD[("edc_contract_definitions<br/>filtered by access policy IDs<br/>+ split selectors")]
         GIN[("edc_asset<br/>effective_properties<br/>GIN index")]
-        TMP -->|"= / in: index probe"| GIN
+        CD -->|"= / in: index probe"| GIN
         GIN -->|"candidates: remaining criteria"| PG["ORDER BY id<br/>OFFSET o LIMIT l"]
     end
-    COPY -->|"batched insert"| TMP
-    Q -->|"one query"| PG
-    PG -->|"l assets + matching<br/>definition IDs"| DS
+    Q -->|"one query,<br/>policy IDs as array"| CD
+    PG -->|"l assets + matching definition<br/>and contract policy IDs"| DS
 
     style PG fill:#d4edda,stroke:#27ae60
     style GIN fill:#d4edda,stroke:#27ae60
@@ -132,12 +136,12 @@ sequenceDiagram
     rect rgb(212, 237, 218)
     Note over C,DB: ScalingDatasetResolver
     C->>CP: catalog request (offset, limit)
-    CP->>DB: findAll contract definitions
-    CP->>CP: evaluate access policies
-    CP->>DB: create temp table, copy authorized definitions, ANALYZE
-    CP->>DB: edc_find_matching_assets_page (filter, ORDER BY id, OFFSET, LIMIT)
-    DB->>DB: GIN index probe + remaining criteria
-    DB-->>CP: one page of assets + matching definition IDs
+    CP->>DB: load referenced access policies (single query)
+    CP->>CP: evaluate each access policy
+    CP->>DB: edc_find_matching_assets_page (authorized policy IDs, filter, ORDER BY id, OFFSET, LIMIT)
+    DB->>DB: select definitions by access policy IDs, GIN index probe + remaining criteria
+    DB-->>CP: one page of assets + matching definition and contract policy IDs
+    CP->>DB: fetch contract policies (once per policy)
     CP-->>C: catalog page
     end
 ```
@@ -204,7 +208,7 @@ flowchart LR
 
 - **Throughput is the main gain.** Freeing the control plane from the *A × D* matching lets one pod serve about 16
   times more requests per second. Database load now grows with request parallelism, so capacity can be added where
-  the work actually happens (Postgres CPU and memory; the temporary table requires a writable primary) instead of
+  the work actually happens (Postgres CPU and memory) instead of
   adding control plane pods that would each repeat the full matching.
 - **Response time still depends on the database.** About 10 seconds at ~50 requests per second is measured under
   load. The response time depends on the authorization step, which still runs in the control plane, and on the
@@ -215,11 +219,12 @@ flowchart LR
 
 ### Caveats
 
-- These are **initial** load test results reported by the authors of the extension. The exact numbers of assets and
+- These are **initial** load test results reported by the authors of the extension, before the changes to resolve
+  distinct access policies, to return contract policy IDs from the asset query and to replace the temporary
+  contract definition table with an array of authorized access policy IDs. The exact numbers of assets and
   contract definitions and the request mix are not part of this document; your results depend on these, on the
   selector operators in use, and on the database sizing.
-- The authorization step (resolving and evaluating access policies for all contract definitions) is unchanged from
-  upstream and still runs in the control plane.
+- Access policies are evaluated in the control plane once per distinct referenced policy and request.
 - The known functional divergences from the Java-based matching are listed in the
   [README](../README.md#known-divergences-from-java-based-implementation).
 
