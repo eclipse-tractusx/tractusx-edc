@@ -45,7 +45,6 @@ import static org.eclipse.edc.jsonld.spi.PropertyAndTypeNames.ODRL_LOGICAL_CONST
 import static org.eclipse.edc.spi.constants.CoreConstants.EDC_NAMESPACE;
 import static org.eclipse.tractusx.edc.cx.CxJsonLdExtension.CX_POLICY_2025_09_CONTEXT;
 import static org.eclipse.tractusx.edc.edr.spi.CoreConstants.CX_POLICY_2025_09_NS;
-import static org.eclipse.tractusx.edc.edr.spi.CoreConstants.CX_POLICY_NS;
 
 public class PolicyHelperFunctions {
 
@@ -180,29 +179,6 @@ public class PolicyHelperFunctions {
                 .add("leftOperand", USAGE_PURPOSE_KEY)
                 .add("operator", "isAnyOf")
                 .add("rightOperand",  Json.createArrayBuilder().add("cx.pcf.base:1").build())
-                .build();
-    }
-
-    public static JsonObject legacyFrameworkPolicy() {
-        var constraint1 = atomicConstraint(CX_POLICY_NS + "FrameworkAgreement", Operator.EQ.getOdrlRepresentation(), "DataExchangeGovernance:1.0", false);
-        var constraint2 = atomicConstraint(CX_POLICY_NS + "UsagePurpose", Operator.EQ.getOdrlRepresentation(), "cx.core.digitalTwinRegistry:1", false);
-
-        var constraintsBuilder = Json.createArrayBuilder()
-                .add(constraint1)
-                .add(constraint2);
-
-        var permission = Json.createObjectBuilder()
-                .add("action", "use")
-                .add("constraint", Json.createObjectBuilder()
-                        .add(TYPE, ODRL_LOGICAL_CONSTRAINT_TYPE)
-                        .add("and", constraintsBuilder.build())
-                        .build())
-                .build();
-
-        return Json.createObjectBuilder()
-                .add(CONTEXT, ODRL_CONTEXT)
-                .add(TYPE, "Set")
-                .add("permission", Json.createArrayBuilder().add(permission))
                 .build();
     }
 

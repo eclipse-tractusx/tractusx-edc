@@ -1,163 +1,89 @@
 # Business Partner Validation Extension
 
-This extension is used to introduce the capability to a connector to evaluate two types of policies:
+This extension manages Business Partner Groups: it stores which groups a Business Partner Number (BPN) belongs to, and
+provides the Management API endpoint `/v3/business-partner-groups` to maintain them. A participating company may, for
+example, categorize other dataspace participants in the groups `"customer"`, `"gold_customer"` and
+`"platin_customer"`, and show certain assets only to one of them.
 
-- A Business Partner Group policy: evaluates, whether a certain BPN belongs to a certain group. For example, a
-  participating company categorizes other dataspace participants in three
-  groups: `"customer"`, `"gold_customer"`, `"platin_customer"`. Then, that company may want to show certain assets only
-  to a specific group. The Business Partner Group Policy enables that semantic.
-- [not recommended] a Business Partner Number Policy: evaluates, whether the BPN in question is contained in a list of "
-  white-listed" BPNs. That whitelist is hard-coded directly on the policy. This policy is **not recommended anymore**
-  due to
-  concerns of scalability and maintainability. Each time such a policy is evaluated, the runtime will log a warning.
+The modules are:
 
-Technically, both these policies and their evaluation functions can be used in several circumstances, which in EDC are
-called *scopes*. More information on how to bind policy functions to scopes can be found in
-the [official documentation](https://eclipse-edc.github.io/documentation/for-adopters/control-plane/policy-engine/).
+- `bpn-validation-spi`: the `BusinessPartnerStore` and the events that are emitted when groups change.
+- `bpn-validation-core`: an in-memory `BusinessPartnerStore`, used when no other store is configured.
+- `bpn-validation-api`: the `/v3/business-partner-groups` endpoint.
+- `business-partner-store-sql`: a PostgreSQL `BusinessPartnerStore`.
 
-Both previously mentioned evaluation functions are bound to the following scopes:
+The policy functions that use these groups are part of the `cx-policy` extension and follow the Catena-X policy
+standard (CX-0152), with the namespace `https://w3id.org/catenax/2025/9/policy/`:
 
-- `catalog`: determines, what policies (specifically: constraints) are to be evaluated when requesting the catalog (
-  i.e. "access policy")
-- `contract.negotiation`: determines, which policies/constraints are to be evaluated during the negotiation phase (
-  i.e. "contract policy")
-- `transfer.process`: determines, which policies/constraints are to be evaluated when performing a data transfer, e.g.
-  contract expiry
+- `BusinessPartnerGroup`: the BPN of the consumer must (`isAnyOf`) or must not (`isNoneOf`) be in one of the given
+  groups.
+- `BusinessPartnerNumber`: the BPN of the consumer, taken from its BPN credential, must (`isAnyOf`) or must not
+  (`isNoneOf`) be one of the given BPNs.
+
+Both are constraints of access policies. They are evaluated in the `catalog` scope, which applies when the catalog is
+requested and again when a contract negotiation starts.
+
+> **_NOTE:_** The legacy constraints `BusinessPartnerNumber` and `BusinessPartnerGroup` of the namespace
+> `https://w3id.org/tractusx/v0.0.1/ns/` were removed in version 0.14 and are no longer evaluated. See the
+> [migration guide](../../docs/migration/2026_12-Version_0.13.x_0.14.x.md).
 
 ## Business Partner Group Policy
-
-This policy states, that a certain BPN must, may or must not be member of a certain group. Groups may be represented as
-scalar, or as comma-separated lists. For semantic expression, the following ODRL operators are
-supported:
-- `eq`
-- `neq`
-- `isPartOf`
-- `isAllOf`
-- `isAnyOf`
-- `isNoneOf` 
-
-The `eq` and `neq` operators are **deprecated** in favor of `isAllOf`, `isAnyOf` and `isNoneOf` operators.
-
-The following example demonstrates a full JSON-LD structure in expanded form, containing such a constraint.
 
 ### Example
 
 ```json
 {
-  "@type": "https://w3id.org/edc/v0.0.1/ns/PolicyDefinitionDto",
-  "https://w3id.org/edc/v0.0.1/ns/policy": {
-    "@context": "https://w3id.org/dspace/2025/1/odrl-profile.jsonld",
-    "permission": {
-      "action": "USE",
-      "constraint": {
-        "@type": "http://www.w3.org/ns/odrl/2/LogicalConstraint",
-        "or": [
-          {
-            "@type": "http://www.w3.org/ns/odrl/2/Constraint",
-            "leftOperand": "https://w3id.org/catenax/2025/9/policy/BusinessPartnerGroup",
-            "operator": "http://www.w3.org/ns/odrl/2/isAllOf",
-            "rightOperand": "greek,philosopher"
-          }
-        ]
-      }
+  "@context": [
+    "https://w3id.org/dspace/2025/1/odrl-profile.jsonld",
+    "https://w3id.org/catenax/2025/9/policy/context.jsonld",
+    {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
     }
-  },
-  "@id": "some-policy-id"
+  ],
+  "@type": "PolicyDefinition",
+  "@id": "some-policy-id",
+  "policy": {
+    "@type": "Set",
+    "permission": [
+      {
+        "action": "access",
+        "constraint": {
+          "leftOperand": "BusinessPartnerGroup",
+          "operator": "isAnyOf",
+          "rightOperand": ["gold_customer", "platin_customer"]
+        }
+      }
+    ]
+  }
 }
 ```
 
-The first important take-away is the `constraint` object, which contains a single expression that mandates, that in
-order to fulfill the policy, a business partner must be `greek` and they must be a `philosopher`. Whether a
-particular BPN has either of these groups assigned is determined by the `ParticipantAgent`, and by a subsequent lookup
-in an internal database. See [the next section](#manipulating-groups) for details.
-
-The second important aspect is the `leftOperand`, which must
-be `"https://w3id.org/catenax/2025/9/policy/BusinessPartnerGroup"`. Together with the scope, the `leftOperand` determines,
-which constraint functions is called to evaluate the policy. Here, it is the `BusinessPartnerGroupFunction`.
+The policy is fulfilled when the consumer's BPN belongs to the group `gold_customer` or `platin_customer`. The
+connector resolves the consumer's DID to its BPN and looks up the BPN's groups in the `BusinessPartnerStore`. With
+`isNoneOf`, the policy is fulfilled when the BPN belongs to none of the groups.
 
 ### Manipulating groups
 
-The `bpn-evaluation` module provides a simple CRUD REST API to manipulate associations between BPN and group. Each BPN is stored
-in an internal database together with the groups that it was assigned. The OpenAPI specification can be
+The `bpn-validation-api` module provides a simple CRUD REST API to manipulate associations between BPN and group. Each
+BPN is stored in an internal database together with the groups that it was assigned. The OpenAPI specification can be
 found [here](https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/) and [here](https://eclipse-tractusx.github.io/tractusx-edc/openapi/data-plane-api/) .
 
 ## Business Partner Number Policy [not recommended]
 
-This policy mandates, that a particular Business Partner Number must be contained in a white-list that is hard-coded on
-the policy. Here, only the ODRL `eq"` operator is supported, and the `rightOperand` must be the white-listed BPN.
-
-### Example
+A `BusinessPartnerNumber` constraint lists the allowed BPNs directly in the policy:
 
 ```json
 {
-  "@type": "https://w3id.org/edc/v0.0.1/ns/PolicyDefinitionDto",
-  "https://w3id.org/edc/v0.0.1/ns/policy": {
-    "@context": "https://w3id.org/dspace/2025/1/odrl-profile.jsonld",
-    "permission": [
-      {
-        "action": "USE",
-        "constraint": {
-          "@type": "http://www.w3.org/ns/odrl/2/LogicalConstraint",
-          "or": [
-            {
-              "@type": "http://www.w3.org/ns/odrl/2/Constraint",
-              "leftOperand": "BusinessPartnerNumber",
-              "operator": "eq",
-              "rightOperand": "BPN00001234"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "@id": "some-policy-id"
+  "action": "access",
+  "constraint": {
+    "leftOperand": "BusinessPartnerNumber",
+    "operator": "isAnyOf",
+    "rightOperand": ["BPNL00000000001A", "BPNL00000000002B"]
+  }
 }
 ```
 
-Again, the `leftOperand` must be `"BusinessPartnerNumber`, and it determines, which constraint function is evaluated
-(here: `BusinessPartnerPermissionFunction`). The evaluation of the example policy only succeeds, when
-the `ParticipantAgent`'s BPN is `"BPN00001234"`.
-
-In case multiple BPNs are to be white-listed, the policy would contain multiple `or` constraints:
-
-```json
-{
-  "@type": "https://w3id.org/edc/v0.0.1/ns/PolicyDefinitionDto",
-  "https://w3id.org/edc/v0.0.1/ns/policy": {
-    "@context": "https://w3id.org/dspace/2025/1/odrl-profile.jsonld",
-    "permission": [
-      {
-        "action": "USE",
-        "constraint": {
-          "@type": "http://www.w3.org/ns/odrl/2/LogicalConstraint",
-          "or": [
-            {
-              "@type": "http://www.w3.org/ns/odrl/2/Constraint",
-              "leftOperand": "BusinessPartnerNumber",
-              "operator": "eq",
-              "rightOperand": "BPN00001234"
-            },
-            {
-              "@type": "http://www.w3.org/ns/odrl/2/Constraint",
-              "leftOperand": "BusinessPartnerNumber",
-              "operator": "eq",
-              "rightOperand": "BPN00005678"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "@id": "some-policy-id"
-}
-```
-
-The second policy expresses that the BPN of the participant in question must be either `"BPN00001234"`
-*or* `"BPN00005678"`.
-
-### Usage warning
-
-The Business Partner Number Policy is _not_ recommended for production use because it is severely limited in terms of
-scalability and maintainability. Everytime a new participant shall be added to a contract definition the data provider would need to create new contract definitions, effectively duplicating them. This is because policies can't be changed after a contract that contains the policy has been negotiated with the first partner. That would be a significant maintenance and migration effort.
-
-> **_NOTE:_**  The Business Partner Number Policy was marked for deprecation but will be kept as it is convenient to use for simple use-cases and testing.  
+It is not recommended for production use because it does not scale. Every time a new participant shall be added, the
+data provider has to create a new policy and contract definition, because a policy cannot be changed after a contract
+that contains it has been negotiated. Use a Business Partner Group policy instead, whose groups can be changed at any
+time.

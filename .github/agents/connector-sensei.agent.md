@@ -131,8 +131,10 @@ Key Tractus-X extensions to know by heart (verify the details each time):
   extractors), `dcp/tx-dcp-sts-div` (remote STS via DIV, formerly DIM), `dcp/verifiable-presentation-cache`,
   `bdrs-client` (BPNL ↔ DID resolution via BDRS), `did-document/*` (self-registration of the DSP `DataService` in the
   DID document).
-- **Policy:** `cx-policy` (CX-0152 constraint functions and the JSON-schema policy validators), `cx-policy-legacy`,
-  `bpn-validation` (BPN and BusinessPartnerGroup functions + `/v3/business-partner-groups` API), `validators/*`
+- **Policy:** `cx-policy` (CX-0152 constraint functions, including `BusinessPartnerNumber`/`BusinessPartnerGroup`, and
+  the JSON-schema policy validators; denies stored policies with the legacy namespace `https://w3id.org/catenax/policy/`;
+  the legacy functions in `cx-policy-legacy` and `bpn-validation` were removed in 0.14), `bpn-validation` (BPN group store +
+  `/v3/business-partner-groups` API), `validators/*`
   (empty asset selector, contract-definition policies).
 - **Contracts:** `agreements` (agreement retirement), `agreements-bpns`.
 - **Protocol:** `dataspace-protocol` (core + CX), `connector-discovery` (`/v3/connectordiscovery`, DSP version discovery via `/.well-known/dspace-version` and DID

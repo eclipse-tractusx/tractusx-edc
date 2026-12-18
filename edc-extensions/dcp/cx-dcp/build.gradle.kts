@@ -35,5 +35,4 @@ dependencies {
     implementation(project(":edc-extensions:dcp:tx-dcp"))
 
     testImplementation(libs.edc.junit)
-    testImplementation(project(":edc-extensions:cx-policy-legacy"))
 }
