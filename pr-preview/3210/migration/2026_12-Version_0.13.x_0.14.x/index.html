@@ -3586,6 +3586,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#4-removal-of-the-legacy-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Removal of the legacy policies
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3633,6 +3644,7 @@ to another.</p>
 </li>
 <li><a href="#2-removal-of-dsp-08">2. Removal of DSP 0.8</a></li>
 <li><a href="#3-removal-of-the-bpnl-setting">3. Removal of the BPNL setting</a></li>
+<li><a href="#4-removal-of-the-legacy-policies">4. Removal of the legacy policies</a></li>
 </ul>
 <!-- TOC -->
 
@@ -3741,6 +3753,45 @@ removed. Remove it from your Helm values; a value that is still set is ignored.<
 </tr>
 </tbody>
 </table>
+<h2 id="4-removal-of-the-legacy-policies">4. Removal of the legacy policies<a class="headerlink" href="#4-removal-of-the-legacy-policies" title="Permanent link">&para;</a></h2>
+<p>Policies of the Catena-X Jupiter release, from before the policy standard CX-0152, are no longer supported. The
+extension <code>cx-policy-legacy</code> and the legacy policy functions of <code>bpn-validation</code> have been removed. Use the Catena-X
+2025-09 policy context (<code>https://w3id.org/catenax/2025/9/policy/context.jsonld</code>) instead:</p>
+<table>
+<thead>
+<tr>
+<th>Removed term</th>
+<th>Replacement in the 2025-09 context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constraints of the namespace <code>https://w3id.org/catenax/policy/</code>, e.g. <code>FrameworkAgreement</code>, <code>UsagePurpose</code></td>
+<td>The CX-0152 constraints of <code>https://w3id.org/catenax/2025/9/policy/</code></td>
+</tr>
+<tr>
+<td><code>BusinessPartnerNumber</code>, <code>https://w3id.org/tractusx/v0.0.1/ns/BusinessPartnerNumber</code></td>
+<td><code>BusinessPartnerNumber</code> in an access policy</td>
+</tr>
+<tr>
+<td><code>https://w3id.org/tractusx/v0.0.1/ns/BusinessPartnerGroup</code></td>
+<td><code>BusinessPartnerGroup</code> in an access policy</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The 2025-09 <code>BusinessPartnerNumber</code> and <code>BusinessPartnerGroup</code> constraints are evaluated only in access policies,
+  which are checked again when a negotiation starts. They support <code>isAnyOf</code> and <code>isNoneOf</code>: replace <code>eq X</code> with
+  <code>isAnyOf [X]</code> and <code>neq X</code> with <code>isNoneOf [X]</code>. <code>BusinessPartnerNumber</code> takes the BPN from the consumer's BPN
+  credential.</li>
+<li>New policy definitions with removed terms are rejected. Usage policies are now always validated against CX-0152,
+  which also rejects <code>https://w3id.org/edc/v0.0.1/ns/inForceDate</code> in new usage policies.</li>
+<li>Stored policies with constraints of the namespace <code>https://w3id.org/catenax/policy/</code>, e.g. the contract policies of
+  offers for Jupiter consumers, deny access: negotiations and transfers based on them fail.
+  Remove or replace these offers before or after the upgrade. Transfers that are already running are not terminated.</li>
+<li>Stored <code>BusinessPartnerNumber</code> and <code>BusinessPartnerGroup</code> constraints of the namespace
+  <code>https://w3id.org/tractusx/v0.0.1/ns/</code> are no longer evaluated. Make sure that no access policy still uses them.</li>
+</ul>
 
 
 
