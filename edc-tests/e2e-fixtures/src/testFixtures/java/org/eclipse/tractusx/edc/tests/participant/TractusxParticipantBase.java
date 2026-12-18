@@ -58,8 +58,6 @@ import static org.eclipse.tractusx.edc.agreements.retirement.spi.types.Agreement
 import static org.eclipse.tractusx.edc.agreements.retirement.spi.types.AgreementsRetirementEntry.AR_ENTRY_TYPE;
 import static org.eclipse.tractusx.edc.edr.spi.CoreConstants.TX_NAMESPACE;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.BPN_SUFFIX;
-import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_08;
-import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_08_PATH;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_2025;
 import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_2025_PATH;
 
@@ -124,15 +122,6 @@ public abstract class TractusxParticipantBase extends IdentityParticipant {
     @NotNull
     public String getParticipantContextId() {
         return participantContextId;
-    }
-
-    /**
-     * Allows overriding the participant id, as for DSP 0.8 tests the provider's BPN has to be used.
-     *
-     * @param id the id
-     */
-    public void setId(String id) {
-        this.id = id;
     }
 
     public Config getConfig() {
@@ -345,13 +334,11 @@ public abstract class TractusxParticipantBase extends IdentityParticipant {
     }
 
     // The following functions have been implemented, because these helper methods were removed upstream
-    // They are needed for support of DSP version v0.8
     public void setProtocol(String protocol) {
-        if (DSP_2025.equals(protocol)) {
-            this.protocol = new Protocol(DSP_2025, DSP_2025_PATH);
-        } else {
-            this.protocol = new Protocol(DSP_08, DSP_08_PATH);
+        if (!DSP_2025.equals(protocol)) {
+            throw new IllegalArgumentException("Unsupported protocol '%s', only '%s' is supported".formatted(protocol, DSP_2025));
         }
+        this.protocol = new Protocol(DSP_2025, DSP_2025_PATH);
     }
 
     public void setJsonLd(JsonLd jsonLd) {

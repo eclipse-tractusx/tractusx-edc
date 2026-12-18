@@ -1,6 +1,6 @@
 ---
 name: upstream-edc-bump
-description: Upgrade Tractus-X EDC to a new upstream Eclipse EDC version (the `edc` entry in gradle/libs.versions.toml). Use for "bump EDC to 0.x", "adapt to upstream changes", failures after a dependabot EDC bump, or planning the effort of an upcoming upstream release. Covers impact analysis, compile fixes, DSP 0.8 backports, SQL migrations, settings, tests, migration guide and license check.
+description: Upgrade Tractus-X EDC to a new upstream Eclipse EDC version (the `edc` entry in gradle/libs.versions.toml). Use for "bump EDC to 0.x", "adapt to upstream changes", failures after a dependabot EDC bump, or planning the effort of an upcoming upstream release. Covers impact analysis, compile fixes, behaviour changes in overridden areas, SQL migrations, settings, tests, migration guide and license check.
 ---
 
 <!--
@@ -78,9 +78,6 @@ unless you are deliberately overriding it. Patterns seen in past bumps:
 ## 4. Behaviour, not just signatures
 
 Review every **CHANGED** type that Tractus-X overrides or wraps, not only the ones that broke the build:
-- **DSP 0.8 backports** (`edc-extensions/dsp/*-08`, `spi/dsp-spi-08`) mirror upstream DSP modules. Diff the
-  upstream `dsp-*` counterparts and port fixes that still apply to 0.8. Wire format must not change within a DSP
-  version (ADR `docs/development/decision-records/2025-02-12-dsp-downward-compatibility`).
 - **DCP** (`edc-extensions/dcp/*`): scope handling, presentation verification, STS client.
 - **Policy** (`cx-policy`): policy context classes, `PolicyEngine` registration, validator APIs.
 - **EDR and token refresh** (`edr/*`, `dataplane-token-refresh`, `tokenrefresh-handler`).

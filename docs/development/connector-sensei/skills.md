@@ -105,8 +105,8 @@ Claude Code and GitHub Copilot both load skills from `.claude/skills/`. One copy
 1. **Facts.** `bump-impact.sh 0.17.0 0.18.0` lists the upstream types Tractus-X imports that were removed, moved or
    changed (ranked by how many Tractus-X files use them), upstream settings removed or added, and SQL schema deltas.
 2. **Recommendation.** The Sensei reads the diffs (`edc-src.sh diff <Type> 0.17.0 0.18.0`) for the high-impact types
-   and the release notes. It groups the work: compile fixes, behaviour changes in overridden areas (DSP 0.8 backports,
-   DCP, policy), new Flyway migrations for each schema delta, settings for the migration guide.
+   and the release notes. It groups the work: compile fixes, behaviour changes in overridden areas (DCP,
+   policy), new Flyway migrations for each schema delta, settings for the migration guide.
 3. **Proposal.** On request it applies the bump, fixes compile errors type by type, creates migrations with
    `migrations.sh new connector …`, and drafts the migration-guide section.
 4. **Guard.** `bc-scan.sh` and the test suites confirm nothing else broke.

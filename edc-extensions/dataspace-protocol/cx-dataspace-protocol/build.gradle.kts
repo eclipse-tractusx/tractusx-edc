@@ -28,20 +28,10 @@ dependencies {
 
     implementation(libs.edc.spi.boot)
     implementation(libs.edc.spi.core)
-    implementation(libs.edc.spi.decentralized.claims)
     implementation(libs.edc.spi.participant.context.single)
-    implementation(libs.edc.ih.spi.credentials)
 
-    implementation(libs.dsp.spi.http)
-    implementation(project(":spi:dsp-spi-08"))
-
-    implementation(libs.edc.spi.participant)
-    implementation(libs.edc.spi.protocol)
-
-    implementation(project(":spi:core-spi"))
-    implementation(project(":core:core-utils"))
     implementation(project(":edc-extensions:dataspace-protocol:dataspace-protocol-core"))
 
     testImplementation(libs.edc.junit)
-    testImplementation(testFixtures(project(":edc-extensions:dataspace-protocol:dataspace-protocol-core")))
+    testImplementation(libs.dsp.spi.v2025)
 }

@@ -1,4 +1,4 @@
 # Catena-X Connector Discovery API Extensions
 
-This extension contains details for Catena-X concerning the connector discovery, especially the DSP verison 0.8 support
-and the BPN handling required by Catena-X.
+This extension contains details for Catena-X concerning the connector discovery, namely the BPN handling required by
+Catena-X: a BPNL can be used as counterparty identifier and is resolved to the counterparty's DID using the BDRS.

@@ -34,20 +34,17 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.DSP_SCOPE_V_08;
+import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.DATASPACE_PROTOCOL_HTTP_V_2025_1;
 import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.DSP_SCOPE_V_2025_1;
 
 public class DefaultScopeExtractorTest {
 
-    public static final String DSP_08 = "dataspace-protocol-http";
     private static final Set<String> SCOPES = Set.of("scope1", "scope2");
-    private static final Set<String> SCOPES_V08 = Set.of("scope");
     private DefaultScopeExtractor<TestRequestPolicyContext> extractor;
 
     @BeforeEach
     void setup() {
         var source = new HashMap<String, Set<String>>();
-        source.put(DSP_SCOPE_V_08, SCOPES_V08);
         source.put(DSP_SCOPE_V_2025_1, SCOPES);
         extractor = new DefaultScopeExtractor<>(source);
     }
@@ -64,16 +61,16 @@ public class DefaultScopeExtractorTest {
     }
 
     @Test
-    void verify_applyExtractor_v08() {
+    void verify_applyExtractor_withRequestContext() {
         var builder = RequestScope.Builder.newInstance();
-        RemoteMessage remoteMessage = CatalogRequestMessage.Builder.newInstance().protocol(DSP_08).build();
+        RemoteMessage remoteMessage = CatalogRequestMessage.Builder.newInstance().protocol(DATASPACE_PROTOCOL_HTTP_V_2025_1).build();
         RequestContext requestContext =  RequestContext.Builder.newInstance().message(remoteMessage).build();
         var context = new TestRequestPolicyContext(requestContext, builder);
 
         var result = extractor.apply(Policy.Builder.newInstance().build(), context);
 
         assertThat(result).isTrue();
-        assertThat(builder.build().getScopes()).containsAll(SCOPES_V08);
+        assertThat(builder.build().getScopes()).containsExactlyInAnyOrderElementsOf(SCOPES);
     }
 
     @Test

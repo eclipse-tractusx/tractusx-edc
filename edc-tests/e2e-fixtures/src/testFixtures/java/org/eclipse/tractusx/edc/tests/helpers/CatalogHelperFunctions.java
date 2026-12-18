@@ -28,6 +28,7 @@ import static org.eclipse.edc.connector.controlplane.catalog.spi.CatalogRequest.
 import static org.eclipse.edc.jsonld.spi.JsonLdKeywords.ID;
 import static org.eclipse.edc.jsonld.spi.PropertyAndTypeNames.ODRL_POLICY_ATTRIBUTE;
 import static org.eclipse.edc.spi.constants.CoreConstants.EDC_NAMESPACE;
+import static org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.DSP_2025;
 
 public class CatalogHelperFunctions {
 
@@ -36,7 +37,7 @@ public class CatalogHelperFunctions {
         var jsonBuilder = Json.createObjectBuilder();
         jsonBuilder.add("@type", "CatalogRequest");
         jsonBuilder.add(EDC_NAMESPACE + "counterPartyAddress", dspEndpoint);
-        jsonBuilder.add(EDC_NAMESPACE + "protocol", "dataspace-protocol-http");
+        jsonBuilder.add(EDC_NAMESPACE + "protocol", DSP_2025);
 
         if (query != null) {
             jsonBuilder.add(CATALOG_REQUEST_QUERY_SPEC, query);

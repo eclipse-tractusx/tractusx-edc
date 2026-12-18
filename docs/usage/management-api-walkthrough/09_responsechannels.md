@@ -75,7 +75,7 @@ As an example, for the following transfer process request:
   "assetId": "{{ASSET_ID}}",
   "contractId": "{{CONTRACT_AGREEMENT_ID}}",
   "counterPartyAddress": "{{CONNECTOR_ADDRESS}}",
-  "protocol": "dataspace-protocol-http",
+  "protocol": "dataspace-protocol-http:2025-1",
   "transferType": "HttpData-PULL",
   "callbackAddresses": []
 }

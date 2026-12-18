@@ -27,7 +27,6 @@ import org.eclipse.edc.runtime.metamodel.annotation.Provider;
 import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.system.ServiceExtension;
 import org.eclipse.tractusx.edc.agreements.bpns.spi.store.AgreementsBpnsStore;
-import org.eclipse.tractusx.edc.spi.identity.mapper.BdrsClient;
 
 import static org.eclipse.tractusx.edc.flow.TxDataFlowPropertiesProviderExtension.NAME;
 
@@ -40,13 +39,10 @@ public class TxDataFlowPropertiesProviderExtension implements ServiceExtension {
     private AgreementsBpnsStore agreementsBpnsStore;
 
     @Inject
-    private BdrsClient bdrsClient;
-
-    @Inject
     private Monitor monitor;
 
     @Provider
     public DataFlowPropertiesProvider dataFlowPropertiesProvider() {
-        return new TxDataFlowPropertiesProvider(agreementsBpnsStore, bdrsClient, monitor);
+        return new TxDataFlowPropertiesProvider(agreementsBpnsStore, monitor);
     }
 }

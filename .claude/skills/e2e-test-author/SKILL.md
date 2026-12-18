@@ -42,7 +42,7 @@ E2E tests are the executable specification of this connector. They start two ful
 
 | Behaviour | Suite |
 |---|---|
-| Catalog filtering by access policy, BPN and groups, DSP 0.8 vs 2025-1 | `catalog-tests` |
+| Catalog filtering by access policy, BPN and groups | `catalog-tests` |
 | Policy validation and evaluation, policy monitor | `policy-tests` |
 | PULL and PUSH transfers, retirement, token refresh in transfers, dataflow API | `transfer-tests` |
 | EDR API (`/v3/edrs`), negotiate-and-cache | `edr-api-tests` |
@@ -91,8 +91,6 @@ definition → catalog assertion. Replace the scenario and keep the structure. `
   Fixed `Thread.sleep` is the main cause of flaky tests.
 - **Unique ids per test** (`UUID.randomUUID()`), or clean up with `DataWiperExtension`. Runtimes and databases are
   shared across the methods of a class.
-- **Cover both protocol versions** when behaviour is protocol-facing: `TransferParticipant.Builder.protocol(...)` with
-  DSP 2025-1 and the 0.8 default (see `CatalogTest` vs `CatalogTestDspV08`).
 - **Parameterise over Management API versions** where both are served (see `PolicyDefinitionEndToEndTest`).
 - **Assert on the API contract** (status codes, JSON-LD fields), not on internal store state, unless the test is about
   persistence.

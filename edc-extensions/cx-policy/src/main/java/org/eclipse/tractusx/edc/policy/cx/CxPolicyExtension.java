@@ -31,6 +31,7 @@ import org.eclipse.edc.policy.model.Permission;
 import org.eclipse.edc.policy.model.Prohibition;
 import org.eclipse.edc.runtime.metamodel.annotation.Extension;
 import org.eclipse.edc.runtime.metamodel.annotation.Inject;
+import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.system.ServiceExtension;
 import org.eclipse.edc.spi.system.ServiceExtensionContext;
 import org.eclipse.edc.validator.spi.JsonObjectValidatorRegistry;
@@ -40,6 +41,7 @@ import org.eclipse.tractusx.edc.policy.cx.affiliates.AffiliatesRegionPermissionC
 import org.eclipse.tractusx.edc.policy.cx.affiliates.AffiliatesRegionProhibitionConstraintFunction;
 import org.eclipse.tractusx.edc.policy.cx.businesspartner.BusinessPartnerGroupConstraintFunction;
 import org.eclipse.tractusx.edc.policy.cx.businesspartner.BusinessPartnerNumberConstraintFunction;
+import org.eclipse.tractusx.edc.policy.cx.common.LegacyNamespacePolicyValidator;
 import org.eclipse.tractusx.edc.policy.cx.confidentialinformation.ConfidentialInformationMeasuresConstraintFunction;
 import org.eclipse.tractusx.edc.policy.cx.confidentialinformation.ConfidentialInformationSharingConstraintFunction;
 import org.eclipse.tractusx.edc.policy.cx.contractreference.ContractReferenceConstraintFunction;
@@ -386,5 +388,16 @@ public class CxPolicyExtension implements ServiceExtension {
     public void initialize(ServiceExtensionContext context) {
         registerFunctions(policyEngine);
         registerBindings(bindingRegistry);
+        registerLegacyNamespaceValidators(policyEngine, context.getMonitor());
+    }
+
+    /**
+     * Denies stored policies that still use the legacy Catena-X policy namespace in the scopes that a provider evaluates,
+     * instead of ignoring their constraints as unbound.
+     */
+    private void registerLegacyNamespaceValidators(PolicyEngine engine, Monitor monitor) {
+        engine.registerPreValidator(CatalogPolicyContext.class, new LegacyNamespacePolicyValidator<>(monitor));
+        engine.registerPreValidator(ContractNegotiationPolicyContext.class, new LegacyNamespacePolicyValidator<>(monitor));
+        engine.registerPreValidator(TransferProcessPolicyContext.class, new LegacyNamespacePolicyValidator<>(monitor));
     }
 }

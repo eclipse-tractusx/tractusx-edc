@@ -26,6 +26,8 @@ import org.eclipse.edc.validator.jsonobject.JsonLdPath;
 import org.eclipse.edc.validator.spi.ValidationResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.eclipse.edc.jsonld.spi.PropertyAndTypeNames.ODRL_OBLIGATION_ATTRIBUTE;
 import static org.eclipse.edc.jsonld.spi.PropertyAndTypeNames.ODRL_PERMISSION_ATTRIBUTE;
@@ -271,5 +273,25 @@ class UsagePolicyValidatorTest {
         assertThat(result).isFailed();
         FailureAssert.assertThat(result.getFailure()).messages().anyMatch(msg ->
                 msg.contains("is mutually exclusive"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "https://w3id.org/catenax/policy/FrameworkAgreement",
+            "https://w3id.org/tractusx/v0.0.1/ns/BusinessPartnerNumber",
+            "https://w3id.org/tractusx/v0.0.1/ns/BusinessPartnerGroup",
+            "https://w3id.org/edc/v0.0.1/ns/inForceDate"
+    })
+    void shouldReturnFailure_whenLegacyConstraintInPolicy(String legacyLeftOperand) {
+        var permission = rule(ACTION_USAGE,
+                atomicConstraint(USAGE_PURPOSE_LITERAL),
+                atomicConstraint(FRAMEWORK_AGREEMENT_LITERAL),
+                atomicConstraint(legacyLeftOperand));
+        var input = policy(ODRL_PERMISSION_ATTRIBUTE, permission);
+
+        var result = validator.validate(input);
+
+        assertThat(result).isFailed();
+        FailureAssert.assertThat(result.getFailure()).messages().anyMatch(msg -> msg.contains(legacyLeftOperand));
     }
 }

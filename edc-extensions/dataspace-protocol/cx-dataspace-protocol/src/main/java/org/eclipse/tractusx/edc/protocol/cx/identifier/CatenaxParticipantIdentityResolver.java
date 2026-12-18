@@ -26,23 +26,20 @@ import org.eclipse.edc.participantcontext.spi.types.ParticipantContext;
 import org.eclipse.edc.spi.EdcException;
 import org.jetbrains.annotations.Nullable;
 
-import static org.eclipse.edc.protocol.dsp.http.spi.types.HttpMessageProtocol.DATASPACE_PROTOCOL_HTTP;
-
+/**
+ * Resolves the participant id of this connector as the identity (DID) of its single participant context, for every
+ * protocol.
+ */
 public class CatenaxParticipantIdentityResolver implements ParticipantIdentityResolver {
-    private final String bpn;
     private final ParticipantContextSupplier participantContextSupplier;
 
-    public CatenaxParticipantIdentityResolver(String bpn, ParticipantContextSupplier participantContextSupplier) {
-        this.bpn = bpn;
+    public CatenaxParticipantIdentityResolver(ParticipantContextSupplier participantContextSupplier) {
         this.participantContextSupplier = participantContextSupplier;
     }
 
     @Nullable
     @Override
     public String getParticipantId(String participantContextId, String protocol) {
-        if (DATASPACE_PROTOCOL_HTTP.equals(protocol)) {
-            return bpn;
-        }
         return participantContextSupplier.get().map(ParticipantContext::getIdentity)
                 .orElseThrow(f -> new EdcException("Cannot get the participant context: " + f.getFailureDetail()));
     }
