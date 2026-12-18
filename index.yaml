@@ -3,7 +3,7 @@ entries:
   daps:
   - apiVersion: v2
     appVersion: 0.0.1
-    created: "2026-11-13T16:48:36.661284126Z"
+    created: "2026-12-18T15:37:14.797799095Z"
     description: A Helm chart for Kubernetes
     digest: a6ef8f7a86aba987dc64f30cf90572b369292fc540bc5ef77eac0e026bb17b28
     name: daps
@@ -70,7 +70,7 @@ entries:
   tractusx-connector:
   - apiVersion: v2
     appVersion: 0.13.0
-    created: "2026-11-13T16:48:36.85482738Z"
+    created: "2026-12-18T15:37:15.044936902Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -98,7 +98,7 @@ entries:
     version: 0.13.0
   - apiVersion: v2
     appVersion: 0.13.0-rc4
-    created: "2026-11-13T16:48:36.848869592Z"
+    created: "2026-12-18T15:37:15.037870756Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -126,7 +126,7 @@ entries:
     version: 0.13.0-rc4
   - apiVersion: v2
     appVersion: 0.13.0-rc3
-    created: "2026-11-13T16:48:36.843734656Z"
+    created: "2026-12-18T15:37:15.031437339Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -154,7 +154,7 @@ entries:
     version: 0.13.0-rc3
   - apiVersion: v2
     appVersion: 0.13.0-rc2
-    created: "2026-11-13T16:48:36.837790623Z"
+    created: "2026-12-18T15:37:15.024229724Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -182,7 +182,7 @@ entries:
     version: 0.13.0-rc2
   - apiVersion: v2
     appVersion: 0.13.0-rc1
-    created: "2026-11-13T16:48:36.831970181Z"
+    created: "2026-12-18T15:37:15.016900482Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -209,8 +209,36 @@ entries:
     - https://eclipse-tractusx.github.io/tractusx-edc/helm-charts/tractusx-connector-0.13.0-rc1.tgz
     version: 0.13.0-rc1
   - apiVersion: v2
+    appVersion: 0.12.4
+    created: "2026-12-18T15:37:15.010475938Z"
+    dependencies:
+    - alias: vault
+      condition: install.vault
+      name: vault
+      repository: https://helm.releases.hashicorp.com
+      version: 0.27.0
+    - alias: postgresql
+      condition: install.postgresql
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 15.2.1
+    description: 'A Helm chart for Tractus-X Eclipse Data Space Connector. The connector
+      deployment consists of two runtime consists of a Control Plane and a Data Plane.
+      Note that _no_ external dependencies such as a PostgreSQL database and HashiCorp
+      Vault are included.  This chart is intended for use with an _existing_ PostgreSQL
+      database and an _existing_ HashiCorp Vault. '
+    digest: bdce7e30df0bd8447ad3f05c565e616949dbe02ae9254805ba828a77f4dc055d
+    home: https://github.com/eclipse-tractusx/tractusx-edc/tree/main/charts/tractusx-connector
+    name: tractusx-connector
+    sources:
+    - https://github.com/eclipse-tractusx/tractusx-edc/tree/main/charts/tractusx-connector
+    type: application
+    urls:
+    - https://eclipse-tractusx.github.io/tractusx-edc/helm-charts/tractusx-connector-0.12.4.tgz
+    version: 0.12.4
+  - apiVersion: v2
     appVersion: 0.12.3
-    created: "2026-11-13T16:48:36.826271074Z"
+    created: "2026-12-18T15:37:15.000249787Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -238,7 +266,7 @@ entries:
     version: 0.12.3
   - apiVersion: v2
     appVersion: 0.12.2
-    created: "2026-11-13T16:48:36.818771771Z"
+    created: "2026-12-18T15:37:14.991514204Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -266,7 +294,7 @@ entries:
     version: 0.12.2
   - apiVersion: v2
     appVersion: 0.12.1
-    created: "2026-11-13T16:48:36.811329455Z"
+    created: "2026-12-18T15:37:14.981631699Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -294,7 +322,7 @@ entries:
     version: 0.12.1
   - apiVersion: v2
     appVersion: 0.12.0
-    created: "2026-11-13T16:48:36.803755901Z"
+    created: "2026-12-18T15:37:14.972719122Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -322,7 +350,7 @@ entries:
     version: 0.12.0
   - apiVersion: v2
     appVersion: 0.12.0-rc5
-    created: "2026-11-13T16:48:36.796192566Z"
+    created: "2026-12-18T15:37:14.96344496Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -350,7 +378,7 @@ entries:
     version: 0.12.0-rc5
   - apiVersion: v2
     appVersion: 0.12.0-rc4
-    created: "2026-11-13T16:48:36.788567992Z"
+    created: "2026-12-18T15:37:14.954088831Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -378,7 +406,7 @@ entries:
     version: 0.12.0-rc4
   - apiVersion: v2
     appVersion: 0.12.0-rc3
-    created: "2026-11-13T16:48:36.779847289Z"
+    created: "2026-12-18T15:37:14.94519327Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -406,7 +434,7 @@ entries:
     version: 0.12.0-rc3
   - apiVersion: v2
     appVersion: 0.12.0-rc2
-    created: "2026-11-13T16:48:36.772479247Z"
+    created: "2026-12-18T15:37:14.935373603Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -434,7 +462,7 @@ entries:
     version: 0.12.0-rc2
   - apiVersion: v2
     appVersion: 0.12.0-rc1
-    created: "2026-11-13T16:48:36.765211959Z"
+    created: "2026-12-18T15:37:14.92656094Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -462,7 +490,7 @@ entries:
     version: 0.12.0-rc1
   - apiVersion: v2
     appVersion: 0.11.2
-    created: "2026-11-13T16:48:36.757104339Z"
+    created: "2026-12-18T15:37:14.917367722Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -490,7 +518,7 @@ entries:
     version: 0.11.2
   - apiVersion: v2
     appVersion: 0.11.1
-    created: "2026-11-13T16:48:36.749953854Z"
+    created: "2026-12-18T15:37:14.908288899Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -518,7 +546,7 @@ entries:
     version: 0.11.1
   - apiVersion: v2
     appVersion: 0.11.0
-    created: "2026-11-13T16:48:36.742291813Z"
+    created: "2026-12-18T15:37:14.899935293Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -546,7 +574,7 @@ entries:
     version: 0.11.0
   - apiVersion: v2
     appVersion: 0.11.0-rc4
-    created: "2026-11-13T16:48:36.73568593Z"
+    created: "2026-12-18T15:37:14.890641706Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -574,7 +602,7 @@ entries:
     version: 0.11.0-rc4
   - apiVersion: v2
     appVersion: 0.11.0-RC3
-    created: "2026-11-13T16:48:36.727483165Z"
+    created: "2026-12-18T15:37:14.881114693Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -602,7 +630,7 @@ entries:
     version: 0.11.0-RC3
   - apiVersion: v2
     appVersion: 0.11.0-RC2
-    created: "2026-11-13T16:48:36.720487357Z"
+    created: "2026-12-18T15:37:14.87147979Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -630,7 +658,7 @@ entries:
     version: 0.11.0-RC2
   - apiVersion: v2
     appVersion: 0.11.0-RC1
-    created: "2026-11-13T16:48:36.712938048Z"
+    created: "2026-12-18T15:37:14.861810131Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -658,7 +686,7 @@ entries:
     version: 0.11.0-RC1
   - apiVersion: v2
     appVersion: 0.10.3
-    created: "2026-11-13T16:48:36.705693304Z"
+    created: "2026-12-18T15:37:14.853022205Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -686,7 +714,7 @@ entries:
     version: 0.10.3
   - apiVersion: v2
     appVersion: 0.10.2
-    created: "2026-11-13T16:48:36.698278108Z"
+    created: "2026-12-18T15:37:14.844123985Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -714,7 +742,7 @@ entries:
     version: 0.10.2
   - apiVersion: v2
     appVersion: 0.10.1
-    created: "2026-11-13T16:48:36.691041171Z"
+    created: "2026-12-18T15:37:14.835198626Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -742,7 +770,7 @@ entries:
     version: 0.10.1
   - apiVersion: v2
     appVersion: 0.10.0
-    created: "2026-11-13T16:48:36.683727214Z"
+    created: "2026-12-18T15:37:14.826324741Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -770,7 +798,7 @@ entries:
     version: 0.10.0
   - apiVersion: v2
     appVersion: 0.10.0-rc2
-    created: "2026-11-13T16:48:36.676338753Z"
+    created: "2026-12-18T15:37:14.817312292Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -798,7 +826,7 @@ entries:
     version: 0.10.0-rc2
   - apiVersion: v2
     appVersion: 0.10.0-rc1
-    created: "2026-11-13T16:48:36.668875827Z"
+    created: "2026-12-18T15:37:14.807914596Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -826,7 +854,7 @@ entries:
     version: 0.10.0-rc1
   - apiVersion: v2
     appVersion: 0.9.0
-    created: "2026-11-13T16:48:37.090831851Z"
+    created: "2026-12-18T15:37:15.360396648Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -854,7 +882,7 @@ entries:
     version: 0.9.0
   - apiVersion: v2
     appVersion: 0.9.0-rc2
-    created: "2026-11-13T16:48:37.083581959Z"
+    created: "2026-12-18T15:37:15.351951686Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -882,7 +910,7 @@ entries:
     version: 0.9.0-rc2
   - apiVersion: v2
     appVersion: 0.9.0-rc1
-    created: "2026-11-13T16:48:37.076573719Z"
+    created: "2026-12-18T15:37:15.341673703Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -910,7 +938,7 @@ entries:
     version: 0.9.0-rc1
   - apiVersion: v2
     appVersion: 0.8.1
-    created: "2026-11-13T16:48:37.069373354Z"
+    created: "2026-12-18T15:37:15.332626838Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -938,7 +966,7 @@ entries:
     version: 0.8.1
   - apiVersion: v2
     appVersion: 0.8.0
-    created: "2026-11-13T16:48:37.062302326Z"
+    created: "2026-12-18T15:37:15.322346061Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -966,7 +994,7 @@ entries:
     version: 0.8.0
   - apiVersion: v2
     appVersion: 0.8.0-rc6
-    created: "2026-11-13T16:48:37.05488041Z"
+    created: "2026-12-18T15:37:15.312944099Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -994,7 +1022,7 @@ entries:
     version: 0.8.0-rc6
   - apiVersion: v2
     appVersion: 0.8.0-rc5
-    created: "2026-11-13T16:48:37.047634825Z"
+    created: "2026-12-18T15:37:15.304008689Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1022,7 +1050,7 @@ entries:
     version: 0.8.0-rc5
   - apiVersion: v2
     appVersion: 0.8.0-rc4
-    created: "2026-11-13T16:48:37.039953928Z"
+    created: "2026-12-18T15:37:15.29447428Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1050,7 +1078,7 @@ entries:
     version: 0.8.0-rc4
   - apiVersion: v2
     appVersion: 0.8.0-rc3
-    created: "2026-11-13T16:48:37.032114357Z"
+    created: "2026-12-18T15:37:15.284952805Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1078,7 +1106,7 @@ entries:
     version: 0.8.0-rc3
   - apiVersion: v2
     appVersion: 0.8.0-rc2
-    created: "2026-11-13T16:48:37.025066462Z"
+    created: "2026-12-18T15:37:15.276508384Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1106,7 +1134,7 @@ entries:
     version: 0.8.0-rc2
   - apiVersion: v2
     appVersion: 0.8.0-rc1
-    created: "2026-11-13T16:48:37.017702678Z"
+    created: "2026-12-18T15:37:15.266644947Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1134,7 +1162,7 @@ entries:
     version: 0.8.0-rc1
   - apiVersion: v2
     appVersion: 0.7.7
-    created: "2026-11-13T16:48:37.01112087Z"
+    created: "2026-12-18T15:37:15.258281496Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1162,7 +1190,7 @@ entries:
     version: 0.7.7
   - apiVersion: v2
     appVersion: 0.7.6
-    created: "2026-11-13T16:48:37.003644649Z"
+    created: "2026-12-18T15:37:15.247824328Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1190,7 +1218,7 @@ entries:
     version: 0.7.6
   - apiVersion: v2
     appVersion: 0.7.5
-    created: "2026-11-13T16:48:36.996109672Z"
+    created: "2026-12-18T15:37:15.238751774Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1218,7 +1246,7 @@ entries:
     version: 0.7.5
   - apiVersion: v2
     appVersion: 0.7.4
-    created: "2026-11-13T16:48:36.988630977Z"
+    created: "2026-12-18T15:37:15.228779871Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1246,7 +1274,7 @@ entries:
     version: 0.7.4
   - apiVersion: v2
     appVersion: 0.7.3
-    created: "2026-11-13T16:48:36.981452471Z"
+    created: "2026-12-18T15:37:15.219735354Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1274,7 +1302,7 @@ entries:
     version: 0.7.3
   - apiVersion: v2
     appVersion: 0.7.2
-    created: "2026-11-13T16:48:36.974279286Z"
+    created: "2026-12-18T15:37:15.210846679Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1302,7 +1330,7 @@ entries:
     version: 0.7.2
   - apiVersion: v2
     appVersion: 0.7.1
-    created: "2026-11-13T16:48:36.96699564Z"
+    created: "2026-12-18T15:37:15.202035132Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1330,7 +1358,7 @@ entries:
     version: 0.7.1
   - apiVersion: v2
     appVersion: 0.7.0
-    created: "2026-11-13T16:48:36.959677893Z"
+    created: "2026-12-18T15:37:15.193050189Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1358,7 +1386,7 @@ entries:
     version: 0.7.0
   - apiVersion: v2
     appVersion: 0.7.0-rc1
-    created: "2026-11-13T16:48:36.952476452Z"
+    created: "2026-12-18T15:37:15.184082176Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1386,7 +1414,7 @@ entries:
     version: 0.7.0-rc1
   - apiVersion: v2
     appVersion: 0.6.0
-    created: "2026-11-13T16:48:36.945370973Z"
+    created: "2026-12-18T15:37:15.17521371Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1414,7 +1442,7 @@ entries:
     version: 0.6.0
   - apiVersion: v2
     appVersion: 0.6.0-rc2
-    created: "2026-11-13T16:48:36.938783341Z"
+    created: "2026-12-18T15:37:15.166711007Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1442,7 +1470,7 @@ entries:
     version: 0.6.0-rc2
   - apiVersion: v2
     appVersion: 0.6.0-rc1
-    created: "2026-11-13T16:48:36.932753757Z"
+    created: "2026-12-18T15:37:15.159000615Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1470,7 +1498,7 @@ entries:
     version: 0.6.0-rc1
   - apiVersion: v2
     appVersion: 0.5.4
-    created: "2026-11-13T16:48:36.925912788Z"
+    created: "2026-12-18T15:37:15.150301311Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1498,7 +1526,7 @@ entries:
     version: 0.5.4
   - apiVersion: v2
     appVersion: 0.5.3
-    created: "2026-11-13T16:48:36.919625204Z"
+    created: "2026-12-18T15:37:15.142073916Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1526,7 +1554,7 @@ entries:
     version: 0.5.3
   - apiVersion: v2
     appVersion: 0.5.2
-    created: "2026-11-13T16:48:36.91339508Z"
+    created: "2026-12-18T15:37:15.13407061Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1554,7 +1582,7 @@ entries:
     version: 0.5.2
   - apiVersion: v2
     appVersion: 0.5.1
-    created: "2026-11-13T16:48:36.907891471Z"
+    created: "2026-12-18T15:37:15.125251182Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1582,7 +1610,7 @@ entries:
     version: 0.5.1
   - apiVersion: v2
     appVersion: 0.5.0
-    created: "2026-11-13T16:48:36.901592069Z"
+    created: "2026-12-18T15:37:15.116739641Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1610,7 +1638,7 @@ entries:
     version: 0.5.0
   - apiVersion: v2
     appVersion: 0.5.0-rc5
-    created: "2026-11-13T16:48:36.895410135Z"
+    created: "2026-12-18T15:37:15.106390753Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1638,7 +1666,7 @@ entries:
     version: 0.5.0-rc5
   - apiVersion: v2
     appVersion: 0.5.0-rc4
-    created: "2026-11-13T16:48:36.889264445Z"
+    created: "2026-12-18T15:37:15.097408284Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1666,7 +1694,7 @@ entries:
     version: 0.5.0-rc4
   - apiVersion: v2
     appVersion: 0.5.0-rc3
-    created: "2026-11-13T16:48:36.88388526Z"
+    created: "2026-12-18T15:37:15.090612699Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1694,7 +1722,7 @@ entries:
     version: 0.5.0-rc3
   - apiVersion: v2
     appVersion: 0.5.0-rc2
-    created: "2026-11-13T16:48:36.877743465Z"
+    created: "2026-12-18T15:37:15.082400082Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1722,7 +1750,7 @@ entries:
     version: 0.5.0-rc2
   - apiVersion: v2
     appVersion: 0.5.0-rc1
-    created: "2026-11-13T16:48:36.870895304Z"
+    created: "2026-12-18T15:37:15.067875788Z"
     dependencies:
     - alias: vault
       condition: install.vault
@@ -1750,7 +1778,7 @@ entries:
     version: 0.5.0-rc1
   - apiVersion: v2
     appVersion: 0.4.1
-    created: "2026-11-13T16:48:36.864816754Z"
+    created: "2026-12-18T15:37:15.056908312Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -1783,7 +1811,7 @@ entries:
     version: 0.4.1
   - apiVersion: v2
     appVersion: 0.4.0
-    created: "2026-11-13T16:48:36.858663488Z"
+    created: "2026-12-18T15:37:15.0497098Z"
     description: 'A Helm chart for Tractus-X Eclipse Data Space Connector. The connector
       deployment consists of two runtime consists of a Control Plane and a Data Plane.
       Note that _no_ external dependencies such as a PostgreSQL database and HashiCorp
@@ -1800,7 +1828,7 @@ entries:
     version: 0.4.0
   - apiVersion: v2
     appVersion: 0.3.4
-    created: "2026-11-13T16:48:36.856922797Z"
+    created: "2026-12-18T15:37:15.047582578Z"
     description: 'A Helm chart for Tractus-X Eclipse Data Space Connector. The connector
       deployment consists of two runtime consists of a Control Plane and a Data Plane.
       Note that _no_ external dependencies such as a PostgreSQL database and HashiCorp
@@ -1817,7 +1845,7 @@ entries:
     version: 0.3.4
   - apiVersion: v2
     appVersion: 0.3.3
-    created: "2026-11-13T16:48:36.855873582Z"
+    created: "2026-12-18T15:37:15.046259795Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector
     digest: 74d55891a0323b4b75b641fecc76473655f8846d425bd0be8d8328e96ad8518e
     home: https://github.com/eclipse-tractusx/tractusx-edc/tree/main/charts/tractusx-connector
@@ -1844,7 +1872,7 @@ entries:
   tractusx-connector-azure-vault:
   - apiVersion: v2
     appVersion: 0.8.1
-    created: "2026-11-13T16:48:37.237694341Z"
+    created: "2026-12-18T15:37:15.547046642Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -1869,7 +1897,7 @@ entries:
     version: 0.8.1
   - apiVersion: v2
     appVersion: 0.8.0
-    created: "2026-11-13T16:48:37.232998402Z"
+    created: "2026-12-18T15:37:15.541259664Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -1894,7 +1922,7 @@ entries:
     version: 0.8.0
   - apiVersion: v2
     appVersion: 0.8.0-rc6
-    created: "2026-11-13T16:48:37.228061768Z"
+    created: "2026-12-18T15:37:15.534461216Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -1919,7 +1947,7 @@ entries:
     version: 0.8.0-rc6
   - apiVersion: v2
     appVersion: 0.8.0-rc5
-    created: "2026-11-13T16:48:37.223018497Z"
+    created: "2026-12-18T15:37:15.527907445Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -1944,7 +1972,7 @@ entries:
     version: 0.8.0-rc5
   - apiVersion: v2
     appVersion: 0.8.0-rc4
-    created: "2026-11-13T16:48:37.218255213Z"
+    created: "2026-12-18T15:37:15.521223662Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -1967,7 +1995,7 @@ entries:
     version: 0.8.0-rc4
   - apiVersion: v2
     appVersion: 0.8.0-rc3
-    created: "2026-11-13T16:48:37.213157573Z"
+    created: "2026-12-18T15:37:15.515394361Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -1990,7 +2018,7 @@ entries:
     version: 0.8.0-rc3
   - apiVersion: v2
     appVersion: 0.8.0-rc2
-    created: "2026-11-13T16:48:37.208017314Z"
+    created: "2026-12-18T15:37:15.508889723Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2013,7 +2041,7 @@ entries:
     version: 0.8.0-rc2
   - apiVersion: v2
     appVersion: 0.8.0-rc1
-    created: "2026-11-13T16:48:37.202804493Z"
+    created: "2026-12-18T15:37:15.50231123Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2036,7 +2064,7 @@ entries:
     version: 0.8.0-rc1
   - apiVersion: v2
     appVersion: 0.7.7
-    created: "2026-11-13T16:48:37.198104178Z"
+    created: "2026-12-18T15:37:15.496431755Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2059,7 +2087,7 @@ entries:
     version: 0.7.7
   - apiVersion: v2
     appVersion: 0.7.6
-    created: "2026-11-13T16:48:37.192938777Z"
+    created: "2026-12-18T15:37:15.489660202Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2082,7 +2110,7 @@ entries:
     version: 0.7.6
   - apiVersion: v2
     appVersion: 0.7.5
-    created: "2026-11-13T16:48:37.187925206Z"
+    created: "2026-12-18T15:37:15.483117192Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2105,7 +2133,7 @@ entries:
     version: 0.7.5
   - apiVersion: v2
     appVersion: 0.7.4
-    created: "2026-11-13T16:48:37.18349653Z"
+    created: "2026-12-18T15:37:15.476670711Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2128,7 +2156,7 @@ entries:
     version: 0.7.4
   - apiVersion: v2
     appVersion: 0.7.3
-    created: "2026-11-13T16:48:37.178381433Z"
+    created: "2026-12-18T15:37:15.470830324Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2151,7 +2179,7 @@ entries:
     version: 0.7.3
   - apiVersion: v2
     appVersion: 0.7.2
-    created: "2026-11-13T16:48:37.173285104Z"
+    created: "2026-12-18T15:37:15.464388649Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2174,7 +2202,7 @@ entries:
     version: 0.7.2
   - apiVersion: v2
     appVersion: 0.7.1
-    created: "2026-11-13T16:48:37.168786506Z"
+    created: "2026-12-18T15:37:15.45809196Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2197,7 +2225,7 @@ entries:
     version: 0.7.1
   - apiVersion: v2
     appVersion: 0.7.0
-    created: "2026-11-13T16:48:37.163427775Z"
+    created: "2026-12-18T15:37:15.452407805Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2220,7 +2248,7 @@ entries:
     version: 0.7.0
   - apiVersion: v2
     appVersion: 0.7.0-rc1
-    created: "2026-11-13T16:48:37.158338226Z"
+    created: "2026-12-18T15:37:15.445857564Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2243,7 +2271,7 @@ entries:
     version: 0.7.0-rc1
   - apiVersion: v2
     appVersion: 0.6.0
-    created: "2026-11-13T16:48:37.15358299Z"
+    created: "2026-12-18T15:37:15.439542032Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2266,7 +2294,7 @@ entries:
     version: 0.6.0
   - apiVersion: v2
     appVersion: 0.6.0-rc2
-    created: "2026-11-13T16:48:37.148019282Z"
+    created: "2026-12-18T15:37:15.434197561Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2289,7 +2317,7 @@ entries:
     version: 0.6.0-rc2
   - apiVersion: v2
     appVersion: 0.6.0-rc1
-    created: "2026-11-13T16:48:37.143392325Z"
+    created: "2026-12-18T15:37:15.427962869Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2312,7 +2340,7 @@ entries:
     version: 0.6.0-rc1
   - apiVersion: v2
     appVersion: 0.5.4
-    created: "2026-11-13T16:48:37.13906556Z"
+    created: "2026-12-18T15:37:15.421699004Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2335,7 +2363,7 @@ entries:
     version: 0.5.4
   - apiVersion: v2
     appVersion: 0.5.3
-    created: "2026-11-13T16:48:37.134788012Z"
+    created: "2026-12-18T15:37:15.416899151Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2358,7 +2386,7 @@ entries:
     version: 0.5.3
   - apiVersion: v2
     appVersion: 0.5.2
-    created: "2026-11-13T16:48:37.131082672Z"
+    created: "2026-12-18T15:37:15.411293342Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2381,7 +2409,7 @@ entries:
     version: 0.5.2
   - apiVersion: v2
     appVersion: 0.5.1
-    created: "2026-11-13T16:48:37.126637353Z"
+    created: "2026-12-18T15:37:15.406401022Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2404,7 +2432,7 @@ entries:
     version: 0.5.1
   - apiVersion: v2
     appVersion: 0.5.0
-    created: "2026-11-13T16:48:37.12271579Z"
+    created: "2026-12-18T15:37:15.401201271Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2427,7 +2455,7 @@ entries:
     version: 0.5.0
   - apiVersion: v2
     appVersion: 0.5.0-rc5
-    created: "2026-11-13T16:48:37.118685672Z"
+    created: "2026-12-18T15:37:15.396188092Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2450,7 +2478,7 @@ entries:
     version: 0.5.0-rc5
   - apiVersion: v2
     appVersion: 0.5.0-rc4
-    created: "2026-11-13T16:48:37.114318221Z"
+    created: "2026-12-18T15:37:15.391425504Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2473,7 +2501,7 @@ entries:
     version: 0.5.0-rc4
   - apiVersion: v2
     appVersion: 0.5.0-rc3
-    created: "2026-11-13T16:48:37.110591651Z"
+    created: "2026-12-18T15:37:15.385561827Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2496,7 +2524,7 @@ entries:
     version: 0.5.0-rc3
   - apiVersion: v2
     appVersion: 0.5.0-rc2
-    created: "2026-11-13T16:48:37.106227125Z"
+    created: "2026-12-18T15:37:15.38074551Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2519,7 +2547,7 @@ entries:
     version: 0.5.0-rc2
   - apiVersion: v2
     appVersion: 0.5.0-rc1
-    created: "2026-11-13T16:48:37.102492272Z"
+    created: "2026-12-18T15:37:15.374619734Z"
     dependencies:
     - alias: postgresql
       condition: install.postgresql
@@ -2542,7 +2570,7 @@ entries:
     version: 0.5.0-rc1
   - apiVersion: v2
     appVersion: 0.4.1
-    created: "2026-11-13T16:48:37.097873336Z"
+    created: "2026-12-18T15:37:15.369321762Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2570,7 +2598,7 @@ entries:
     version: 0.4.1
   - apiVersion: v2
     appVersion: 0.4.0
-    created: "2026-11-13T16:48:37.092975229Z"
+    created: "2026-12-18T15:37:15.364094014Z"
     description: 'A Helm chart for Tractus-X Eclipse Data Space Connector. The connector
       deployment consists of two runtime consists of a Control Plane and a Data Plane.
       Note that _no_ external dependencies such as a PostgreSQL database and Azure
@@ -2587,7 +2615,7 @@ entries:
     version: 0.4.0
   - apiVersion: v2
     appVersion: 0.3.4
-    created: "2026-11-13T16:48:37.091917551Z"
+    created: "2026-12-18T15:37:15.362707867Z"
     description: 'A Helm chart for Tractus-X Eclipse Data Space Connector. The connector
       deployment consists of two runtime consists of a Control Plane and a Data Plane.
       Note that _no_ external dependencies such as a PostgreSQL database and Azure
@@ -2605,7 +2633,7 @@ entries:
   tractusx-connector-legacy:
   - apiVersion: v2
     appVersion: 0.5.0
-    created: "2026-11-13T16:48:37.276677228Z"
+    created: "2026-12-18T15:37:15.595302843Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2642,7 +2670,7 @@ entries:
     version: 0.5.0
   - apiVersion: v2
     appVersion: 0.5.0-rc5
-    created: "2026-11-13T16:48:37.270258476Z"
+    created: "2026-12-18T15:37:15.587103731Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2679,7 +2707,7 @@ entries:
     version: 0.5.0-rc5
   - apiVersion: v2
     appVersion: 0.5.0-rc4
-    created: "2026-11-13T16:48:37.264418552Z"
+    created: "2026-12-18T15:37:15.579701266Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2716,7 +2744,7 @@ entries:
     version: 0.5.0-rc4
   - apiVersion: v2
     appVersion: 0.5.0-rc3
-    created: "2026-11-13T16:48:37.257733281Z"
+    created: "2026-12-18T15:37:15.571497556Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2753,7 +2781,7 @@ entries:
     version: 0.5.0-rc3
   - apiVersion: v2
     appVersion: 0.5.0-rc2
-    created: "2026-11-13T16:48:37.250861771Z"
+    created: "2026-12-18T15:37:15.563401282Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2790,7 +2818,7 @@ entries:
     version: 0.5.0-rc2
   - apiVersion: v2
     appVersion: 0.5.0-rc1
-    created: "2026-11-13T16:48:37.244152932Z"
+    created: "2026-12-18T15:37:15.555154244Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -2828,7 +2856,7 @@ entries:
   tractusx-connector-memory:
   - apiVersion: v2
     appVersion: 0.13.0
-    created: "2026-11-13T16:48:37.304898034Z"
+    created: "2026-12-18T15:37:15.631996676Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2843,7 +2871,7 @@ entries:
     version: 0.13.0
   - apiVersion: v2
     appVersion: 0.13.0-rc4
-    created: "2026-11-13T16:48:37.303964619Z"
+    created: "2026-12-18T15:37:15.630817576Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2858,7 +2886,7 @@ entries:
     version: 0.13.0-rc4
   - apiVersion: v2
     appVersion: 0.13.0-rc3
-    created: "2026-11-13T16:48:37.303032475Z"
+    created: "2026-12-18T15:37:15.629611296Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2873,7 +2901,7 @@ entries:
     version: 0.13.0-rc3
   - apiVersion: v2
     appVersion: 0.13.0-rc2
-    created: "2026-11-13T16:48:37.302107462Z"
+    created: "2026-12-18T15:37:15.628390234Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2888,7 +2916,7 @@ entries:
     version: 0.13.0-rc2
   - apiVersion: v2
     appVersion: 0.13.0-rc1
-    created: "2026-11-13T16:48:37.301153577Z"
+    created: "2026-12-18T15:37:15.627199898Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2902,8 +2930,23 @@ entries:
     - https://eclipse-tractusx.github.io/tractusx-edc/helm-charts/tractusx-connector-memory-0.13.0-rc1.tgz
     version: 0.13.0-rc1
   - apiVersion: v2
+    appVersion: 0.12.4
+    created: "2026-12-18T15:37:15.625966507Z"
+    description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
+      memory. Please only use this for development or testing purposes, never in production
+      workloads!
+    digest: bb17f4f08a1a2e83df532a9d79ffd3d34b0079dbff583a5ab0c360071ea07f46
+    home: https://github.com/eclipse-tractusx/tractusx-edc/tree/main/charts/tractusx-connector-memory
+    name: tractusx-connector-memory
+    sources:
+    - https://github.com/eclipse-tractusx/tractusx-edc/tree/main/charts/tractusx-connector-memory
+    type: application
+    urls:
+    - https://eclipse-tractusx.github.io/tractusx-edc/helm-charts/tractusx-connector-memory-0.12.4.tgz
+    version: 0.12.4
+  - apiVersion: v2
     appVersion: 0.12.3
-    created: "2026-11-13T16:48:37.300167043Z"
+    created: "2026-12-18T15:37:15.623918649Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2918,7 +2961,7 @@ entries:
     version: 0.12.3
   - apiVersion: v2
     appVersion: 0.12.2
-    created: "2026-11-13T16:48:37.298820594Z"
+    created: "2026-12-18T15:37:15.62270636Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2933,7 +2976,7 @@ entries:
     version: 0.12.2
   - apiVersion: v2
     appVersion: 0.12.1
-    created: "2026-11-13T16:48:37.297479398Z"
+    created: "2026-12-18T15:37:15.621507731Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2948,7 +2991,7 @@ entries:
     version: 0.12.1
   - apiVersion: v2
     appVersion: 0.12.0
-    created: "2026-11-13T16:48:37.296511963Z"
+    created: "2026-12-18T15:37:15.620293379Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2963,7 +3006,7 @@ entries:
     version: 0.12.0
   - apiVersion: v2
     appVersion: 0.12.0-rc5
-    created: "2026-11-13T16:48:37.295569664Z"
+    created: "2026-12-18T15:37:15.619079868Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2978,7 +3021,7 @@ entries:
     version: 0.12.0-rc5
   - apiVersion: v2
     appVersion: 0.12.0-rc4
-    created: "2026-11-13T16:48:37.2946299Z"
+    created: "2026-12-18T15:37:15.617863052Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -2993,7 +3036,7 @@ entries:
     version: 0.12.0-rc4
   - apiVersion: v2
     appVersion: 0.12.0-rc3
-    created: "2026-11-13T16:48:37.293678288Z"
+    created: "2026-12-18T15:37:15.616575081Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3008,7 +3051,7 @@ entries:
     version: 0.12.0-rc3
   - apiVersion: v2
     appVersion: 0.12.0-rc2
-    created: "2026-11-13T16:48:37.292680437Z"
+    created: "2026-12-18T15:37:15.61461368Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3023,7 +3066,7 @@ entries:
     version: 0.12.0-rc2
   - apiVersion: v2
     appVersion: 0.12.0-rc1
-    created: "2026-11-13T16:48:37.291107646Z"
+    created: "2026-12-18T15:37:15.613418656Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3038,7 +3081,7 @@ entries:
     version: 0.12.0-rc1
   - apiVersion: v2
     appVersion: 0.11.2
-    created: "2026-11-13T16:48:37.290148673Z"
+    created: "2026-12-18T15:37:15.612205016Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3053,7 +3096,7 @@ entries:
     version: 0.11.2
   - apiVersion: v2
     appVersion: 0.11.1
-    created: "2026-11-13T16:48:37.289225743Z"
+    created: "2026-12-18T15:37:15.611032686Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3068,7 +3111,7 @@ entries:
     version: 0.11.1
   - apiVersion: v2
     appVersion: 0.11.0
-    created: "2026-11-13T16:48:37.288305217Z"
+    created: "2026-12-18T15:37:15.609860006Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3083,7 +3126,7 @@ entries:
     version: 0.11.0
   - apiVersion: v2
     appVersion: 0.11.0-rc4
-    created: "2026-11-13T16:48:37.28733008Z"
+    created: "2026-12-18T15:37:15.60864989Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3098,7 +3141,7 @@ entries:
     version: 0.11.0-rc4
   - apiVersion: v2
     appVersion: 0.11.0-RC3
-    created: "2026-11-13T16:48:37.286353601Z"
+    created: "2026-12-18T15:37:15.607379865Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3113,7 +3156,7 @@ entries:
     version: 0.11.0-RC3
   - apiVersion: v2
     appVersion: 0.11.0-RC2
-    created: "2026-11-13T16:48:37.285289663Z"
+    created: "2026-12-18T15:37:15.605400072Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3128,7 +3171,7 @@ entries:
     version: 0.11.0-RC2
   - apiVersion: v2
     appVersion: 0.11.0-RC1
-    created: "2026-11-13T16:48:37.283558292Z"
+    created: "2026-12-18T15:37:15.60422591Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3143,7 +3186,7 @@ entries:
     version: 0.11.0-RC1
   - apiVersion: v2
     appVersion: 0.10.3
-    created: "2026-11-13T16:48:37.282657444Z"
+    created: "2026-12-18T15:37:15.603034412Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3158,7 +3201,7 @@ entries:
     version: 0.10.3
   - apiVersion: v2
     appVersion: 0.10.2
-    created: "2026-11-13T16:48:37.281780612Z"
+    created: "2026-12-18T15:37:15.601926838Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3173,7 +3216,7 @@ entries:
     version: 0.10.2
   - apiVersion: v2
     appVersion: 0.10.1
-    created: "2026-11-13T16:48:37.280895729Z"
+    created: "2026-12-18T15:37:15.600806846Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3188,7 +3231,7 @@ entries:
     version: 0.10.1
   - apiVersion: v2
     appVersion: 0.10.0
-    created: "2026-11-13T16:48:37.280008391Z"
+    created: "2026-12-18T15:37:15.599671982Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3203,7 +3246,7 @@ entries:
     version: 0.10.0
   - apiVersion: v2
     appVersion: 0.10.0-rc2
-    created: "2026-11-13T16:48:37.279086613Z"
+    created: "2026-12-18T15:37:15.598450279Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3218,7 +3261,7 @@ entries:
     version: 0.10.0-rc2
   - apiVersion: v2
     appVersion: 0.10.0-rc1
-    created: "2026-11-13T16:48:37.277630483Z"
+    created: "2026-12-18T15:37:15.596786555Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3233,7 +3276,7 @@ entries:
     version: 0.10.0-rc1
   - apiVersion: v2
     appVersion: 0.9.0
-    created: "2026-11-13T16:48:37.339587546Z"
+    created: "2026-12-18T15:37:15.676854496Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3248,7 +3291,7 @@ entries:
     version: 0.9.0
   - apiVersion: v2
     appVersion: 0.9.0-rc2
-    created: "2026-11-13T16:48:37.338734629Z"
+    created: "2026-12-18T15:37:15.675714959Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3263,7 +3306,7 @@ entries:
     version: 0.9.0-rc2
   - apiVersion: v2
     appVersion: 0.9.0-rc1
-    created: "2026-11-13T16:48:37.337865128Z"
+    created: "2026-12-18T15:37:15.674535514Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3278,7 +3321,7 @@ entries:
     version: 0.9.0-rc1
   - apiVersion: v2
     appVersion: 0.8.1
-    created: "2026-11-13T16:48:37.336974366Z"
+    created: "2026-12-18T15:37:15.672492388Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3293,7 +3336,7 @@ entries:
     version: 0.8.1
   - apiVersion: v2
     appVersion: 0.8.0
-    created: "2026-11-13T16:48:37.33600646Z"
+    created: "2026-12-18T15:37:15.671368578Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3308,7 +3351,7 @@ entries:
     version: 0.8.0
   - apiVersion: v2
     appVersion: 0.8.0-rc6
-    created: "2026-11-13T16:48:37.334456751Z"
+    created: "2026-12-18T15:37:15.670263828Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3323,7 +3366,7 @@ entries:
     version: 0.8.0-rc6
   - apiVersion: v2
     appVersion: 0.8.0-rc5
-    created: "2026-11-13T16:48:37.333597345Z"
+    created: "2026-12-18T15:37:15.669151147Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3338,7 +3381,7 @@ entries:
     version: 0.8.0-rc5
   - apiVersion: v2
     appVersion: 0.8.0-rc4
-    created: "2026-11-13T16:48:37.33275253Z"
+    created: "2026-12-18T15:37:15.668013739Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3353,7 +3396,7 @@ entries:
     version: 0.8.0-rc4
   - apiVersion: v2
     appVersion: 0.8.0-rc3
-    created: "2026-11-13T16:48:37.331875778Z"
+    created: "2026-12-18T15:37:15.666898915Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3368,7 +3411,7 @@ entries:
     version: 0.8.0-rc3
   - apiVersion: v2
     appVersion: 0.8.0-rc2
-    created: "2026-11-13T16:48:37.330949133Z"
+    created: "2026-12-18T15:37:15.665722009Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3383,7 +3426,7 @@ entries:
     version: 0.8.0-rc2
   - apiVersion: v2
     appVersion: 0.8.0-rc1
-    created: "2026-11-13T16:48:37.330049437Z"
+    created: "2026-12-18T15:37:15.664320328Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3398,7 +3441,7 @@ entries:
     version: 0.8.0-rc1
   - apiVersion: v2
     appVersion: 0.7.7
-    created: "2026-11-13T16:48:37.32914844Z"
+    created: "2026-12-18T15:37:15.662517794Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3413,7 +3456,7 @@ entries:
     version: 0.7.7
   - apiVersion: v2
     appVersion: 0.7.6
-    created: "2026-11-13T16:48:37.32775317Z"
+    created: "2026-12-18T15:37:15.661428898Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3428,7 +3471,7 @@ entries:
     version: 0.7.6
   - apiVersion: v2
     appVersion: 0.7.5
-    created: "2026-11-13T16:48:37.326886503Z"
+    created: "2026-12-18T15:37:15.660339751Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3443,7 +3486,7 @@ entries:
     version: 0.7.5
   - apiVersion: v2
     appVersion: 0.7.4
-    created: "2026-11-13T16:48:37.326024663Z"
+    created: "2026-12-18T15:37:15.659258647Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3458,7 +3501,7 @@ entries:
     version: 0.7.4
   - apiVersion: v2
     appVersion: 0.7.3
-    created: "2026-11-13T16:48:37.325178837Z"
+    created: "2026-12-18T15:37:15.658161028Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3473,7 +3516,7 @@ entries:
     version: 0.7.3
   - apiVersion: v2
     appVersion: 0.7.2
-    created: "2026-11-13T16:48:37.324323907Z"
+    created: "2026-12-18T15:37:15.657020265Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3488,7 +3531,7 @@ entries:
     version: 0.7.2
   - apiVersion: v2
     appVersion: 0.7.1
-    created: "2026-11-13T16:48:37.323478021Z"
+    created: "2026-12-18T15:37:15.655881195Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3503,7 +3546,7 @@ entries:
     version: 0.7.1
   - apiVersion: v2
     appVersion: 0.7.0
-    created: "2026-11-13T16:48:37.322634538Z"
+    created: "2026-12-18T15:37:15.654392085Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3518,7 +3561,7 @@ entries:
     version: 0.7.0
   - apiVersion: v2
     appVersion: 0.7.0-rc1
-    created: "2026-11-13T16:48:37.321759999Z"
+    created: "2026-12-18T15:37:15.65285893Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3533,7 +3576,7 @@ entries:
     version: 0.7.0-rc1
   - apiVersion: v2
     appVersion: 0.6.0
-    created: "2026-11-13T16:48:37.320313993Z"
+    created: "2026-12-18T15:37:15.651756474Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3548,7 +3591,7 @@ entries:
     version: 0.6.0
   - apiVersion: v2
     appVersion: 0.6.0-rc2
-    created: "2026-11-13T16:48:37.319481737Z"
+    created: "2026-12-18T15:37:15.65071586Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3563,7 +3606,7 @@ entries:
     version: 0.6.0-rc2
   - apiVersion: v2
     appVersion: 0.6.0-rc1
-    created: "2026-11-13T16:48:37.318644984Z"
+    created: "2026-12-18T15:37:15.6496714Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3578,7 +3621,7 @@ entries:
     version: 0.6.0-rc1
   - apiVersion: v2
     appVersion: 0.5.4
-    created: "2026-11-13T16:48:37.317843583Z"
+    created: "2026-12-18T15:37:15.648650535Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3593,7 +3636,7 @@ entries:
     version: 0.5.4
   - apiVersion: v2
     appVersion: 0.5.3
-    created: "2026-11-13T16:48:37.31700014Z"
+    created: "2026-12-18T15:37:15.647541489Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3608,7 +3651,7 @@ entries:
     version: 0.5.3
   - apiVersion: v2
     appVersion: 0.5.2
-    created: "2026-11-13T16:48:37.316156307Z"
+    created: "2026-12-18T15:37:15.646463549Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3623,7 +3666,7 @@ entries:
     version: 0.5.2
   - apiVersion: v2
     appVersion: 0.5.1
-    created: "2026-11-13T16:48:37.31529621Z"
+    created: "2026-12-18T15:37:15.645323788Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3638,7 +3681,7 @@ entries:
     version: 0.5.1
   - apiVersion: v2
     appVersion: 0.5.0
-    created: "2026-11-13T16:48:37.314416784Z"
+    created: "2026-12-18T15:37:15.643343435Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3653,7 +3696,7 @@ entries:
     version: 0.5.0
   - apiVersion: v2
     appVersion: 0.5.0-rc5
-    created: "2026-11-13T16:48:37.313041574Z"
+    created: "2026-12-18T15:37:15.6423765Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3668,7 +3711,7 @@ entries:
     version: 0.5.0-rc5
   - apiVersion: v2
     appVersion: 0.5.0-rc4
-    created: "2026-11-13T16:48:37.312275986Z"
+    created: "2026-12-18T15:37:15.641408333Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3683,7 +3726,7 @@ entries:
     version: 0.5.0-rc4
   - apiVersion: v2
     appVersion: 0.5.0-rc3
-    created: "2026-11-13T16:48:37.311501945Z"
+    created: "2026-12-18T15:37:15.640398384Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3698,7 +3741,7 @@ entries:
     version: 0.5.0-rc3
   - apiVersion: v2
     appVersion: 0.5.0-rc2
-    created: "2026-11-13T16:48:37.310687765Z"
+    created: "2026-12-18T15:37:15.639312984Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3713,7 +3756,7 @@ entries:
     version: 0.5.0-rc2
   - apiVersion: v2
     appVersion: 0.5.0-rc1
-    created: "2026-11-13T16:48:37.309873856Z"
+    created: "2026-12-18T15:37:15.638319169Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3728,7 +3771,7 @@ entries:
     version: 0.5.0-rc1
   - apiVersion: v2
     appVersion: 0.4.1
-    created: "2026-11-13T16:48:37.309093737Z"
+    created: "2026-12-18T15:37:15.637281569Z"
     dependencies:
     - alias: daps
       condition: install.daps
@@ -3749,7 +3792,7 @@ entries:
     version: 0.4.1
   - apiVersion: v2
     appVersion: 0.4.0
-    created: "2026-11-13T16:48:37.307903814Z"
+    created: "2026-12-18T15:37:15.635702756Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3764,7 +3807,7 @@ entries:
     version: 0.4.0
   - apiVersion: v2
     appVersion: 0.3.4
-    created: "2026-11-13T16:48:37.30708727Z"
+    created: "2026-12-18T15:37:15.633860922Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory. Please only use this for development or testing purposes, never in production
       workloads!
@@ -3779,7 +3822,7 @@ entries:
     version: 0.3.4
   - apiVersion: v2
     appVersion: 0.3.3
-    created: "2026-11-13T16:48:37.305630774Z"
+    created: "2026-12-18T15:37:15.632917683Z"
     description: A Helm chart for Tractus-X Eclipse Data Space Connector based on
       memory
     digest: 0d5ad6c439c7ad0dd2e6b1d0adc06a0d8a27b2c5518154bb0dc3e2a9952a89e8
@@ -3791,4 +3834,4 @@ entries:
     urls:
     - https://eclipse-tractusx.github.io/tractusx-edc/helm-charts/tractusx-connector-memory-0.3.3.tgz
     version: 0.3.3
-generated: "2026-11-13T16:48:36.660808104Z"
+generated: "2026-12-18T15:37:14.797147849Z"
