@@ -3576,21 +3576,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-removal-of-the-bpnl-setting" class="md-nav__link">
+  <a href="#3-removal-of-the-legacy-policies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Removal of the BPNL setting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#4-removal-of-the-legacy-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Removal of the legacy policies
+        3. Removal of the legacy policies
       
     </span>
   </a>
@@ -3643,8 +3632,7 @@ to another.</p>
 </ul>
 </li>
 <li><a href="#2-removal-of-dsp-08">2. Removal of DSP 0.8</a></li>
-<li><a href="#3-removal-of-the-bpnl-setting">3. Removal of the BPNL setting</a></li>
-<li><a href="#4-removal-of-the-legacy-policies">4. Removal of the legacy policies</a></li>
+<li><a href="#3-removal-of-the-legacy-policies">3. Removal of the legacy policies</a></li>
 </ul>
 <!-- TOC -->
 
@@ -3734,26 +3722,7 @@ connector.</p>
   <code>ConnectorDiscoveryBpnlAndDsp08ServiceExtension</code> were renamed to <code>BpnlConnectorDiscoveryServiceImpl</code> and
   <code>ConnectorDiscoveryBpnlServiceExtension</code>.</li>
 </ul>
-<h2 id="3-removal-of-the-bpnl-setting">3. Removal of the BPNL setting<a class="headerlink" href="#3-removal-of-the-bpnl-setting" title="Permanent link">&para;</a></h2>
-<p>The connector's own BPNL was only used by DSP 0.8 (see <a href="#2-removal-of-dsp-08">section 2</a>), so its configuration has been
-removed. Remove it from your Helm values; a value that is still set is ignored.</p>
-<table>
-<thead>
-<tr>
-<th>Removed Helm value</th>
-<th>Removed setting</th>
-<th>Removed environment variable</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>participant.bpnl</code></td>
-<td><code>tractusx.edc.participant.bpn</code></td>
-<td><code>TRACTUSX_EDC_PARTICIPANT_BPN</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="4-removal-of-the-legacy-policies">4. Removal of the legacy policies<a class="headerlink" href="#4-removal-of-the-legacy-policies" title="Permanent link">&para;</a></h2>
+<h2 id="3-removal-of-the-legacy-policies">3. Removal of the legacy policies<a class="headerlink" href="#3-removal-of-the-legacy-policies" title="Permanent link">&para;</a></h2>
 <p>Policies of the Catena-X Jupiter release, from before the policy standard CX-0152, are no longer supported. The
 extension <code>cx-policy-legacy</code> and the legacy policy functions of <code>bpn-validation</code> have been removed. Use the Catena-X
 2025-09 policy context (<code>https://w3id.org/catenax/2025/9/policy/context.jsonld</code>) instead:</p>
