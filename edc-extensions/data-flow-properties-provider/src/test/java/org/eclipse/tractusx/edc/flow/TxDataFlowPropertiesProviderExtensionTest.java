@@ -24,7 +24,6 @@ import org.eclipse.edc.junit.extensions.DependencyInjectionExtension;
 import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.system.ServiceExtensionContext;
 import org.eclipse.tractusx.edc.agreements.bpns.spi.store.AgreementsBpnsStore;
-import org.eclipse.tractusx.edc.spi.identity.mapper.BdrsClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,7 +40,6 @@ class TxDataFlowPropertiesProviderExtensionTest {
     void setup(ServiceExtensionContext context) {
         context.registerService(Monitor.class, monitor);
         context.registerService(AgreementsBpnsStore.class, mock());
-        context.registerService(BdrsClient.class, mock());
     }
 
     @Test

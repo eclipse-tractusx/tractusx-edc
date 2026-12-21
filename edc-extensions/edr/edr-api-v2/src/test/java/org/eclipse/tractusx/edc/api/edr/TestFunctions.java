@@ -35,7 +35,7 @@ public class TestFunctions {
                 .add(EDC_NAMESPACE + "connectorId", "test")
                 .add(EDC_NAMESPACE + "providerId", "test")
                 .add(EDC_NAMESPACE + "connectorAddress", "test")
-                .add(EDC_NAMESPACE + "protocol", "dataspace-protocol-http")
+                .add(EDC_NAMESPACE + "protocol", "dataspace-protocol-http:2025-1")
                 .add(EDC_NAMESPACE + "offer", Json.createObjectBuilder()
                         .add(EDC_NAMESPACE + "offerId", "offerId")
                         .add(EDC_NAMESPACE + "assetId", "assetId")

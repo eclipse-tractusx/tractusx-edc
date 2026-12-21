@@ -337,11 +337,11 @@ it.
     "@type": "Set",
     "permission": [
       {
-        "action": "use",
+        "action": "access",
         "constraint": {
           "leftOperand": "BusinessPartnerGroup",
-          "operator": "eq",
-          "rightOperand": "gold-partners"
+          "operator": "isAnyOf",
+          "rightOperand": ["gold-partners"]
         }
       }
     ]
@@ -368,7 +368,7 @@ Constraints can be chained together via logical constraints. This is currently p
     "@type": "Set",
     "permission": [
       {
-        "action": "use",
+        "action": "access",
         "constraint": [
           {
             "and": [
@@ -379,8 +379,8 @@ Constraints can be chained together via logical constraints. This is currently p
               },
               {
                 "leftOperand": "BusinessPartnerGroup",
-                "operator": "isPartOf",
-                "rightOperand": "<group>"
+                "operator": "isAnyOf",
+                "rightOperand": ["<group>"]
               }
             ]
           }

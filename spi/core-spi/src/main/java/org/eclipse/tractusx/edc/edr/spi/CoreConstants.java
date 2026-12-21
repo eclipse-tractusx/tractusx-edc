@@ -26,7 +26,6 @@ public final class CoreConstants {
 
     public static final String TX_PREFIX = "tx";
     public static final String TX_AUTH_PREFIX = "tx-auth";
-    public static final String CX_POLICY_PREFIX = "cx-policy";
     public static final String TX_NAMESPACE = "https://w3id.org/tractusx/v0.0.1/ns/";
     public static final String TX_AUTH_NS = "https://w3id.org/tractusx/auth/";
     public static final String EDC_CONTEXT = "https://w3id.org/edc/v0.0.1";

@@ -39,7 +39,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.DSP_SCOPE_V_08;
 import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.DSP_SCOPE_V_2025_1;
 import static org.eclipse.tractusx.edc.iam.dcp.DcpDefaultScopeExtension.TX_DCP_DEFAULT_SCOPE_PREFIX;
 import static org.mockito.ArgumentMatchers.any;
@@ -84,7 +83,6 @@ public class DcpDefaultScopeExtensionTest {
 
         var expectedScopes = Set.of("org.test.alias.foo:FooCredential:read", "org.test.alias.bar:BarCredential:write");
         var scopes = new HashMap<String, Set<String>>();
-        scopes.put(DSP_SCOPE_V_08, expectedScopes);
         scopes.put(DSP_SCOPE_V_2025_1, expectedScopes);
 
 

@@ -64,12 +64,6 @@ public class ConnectorParameterDiscoveryTest {
             .bpn(PROVIDER_BPN)
             .build();
 
-    private static final TransferParticipant PROVIDER_DSP_V08 = TransferParticipant.Builder.newInstance()
-            .name(PROVIDER_NAME + "_V08")
-            .id(PROVIDER_DID)
-            .bpn(PROVIDER_BPN)
-            .build();
-
     private static final TransferParticipant PROVIDER_NO_PROTOCOLS = TransferParticipant.Builder.newInstance()
             .name(PROVIDER_NAME + "_NO_PROTOCOLS")
             .id(PROVIDER_DID)
@@ -85,9 +79,6 @@ public class ConnectorParameterDiscoveryTest {
 
     @RegisterExtension
     static final RuntimeExtension PROVIDER_RUNTIME_FULL_DSP = Runtimes.discoveryRuntimeFullDsp(PROVIDER_FULL_DSP);
-
-    @RegisterExtension
-    static final RuntimeExtension PROVIDER_RUNTIME_DSP_V08 = Runtimes.discoveryRuntimeDsp08(PROVIDER_DSP_V08);
 
     @RegisterExtension
     static final RuntimeExtension PROVIDER_RUNTIME_NO_PROTOCOLS = Runtimes.discoveryRuntimeNoProtocols(PROVIDER_NO_PROTOCOLS);
@@ -135,40 +126,6 @@ public class ConnectorParameterDiscoveryTest {
                 .contains("\"counterPartyAddress\":\"" + PROVIDER_FULL_DSP.getBaseUrl() + "/2025-1\"")
                 .contains("\"counterPartyId\":\"" + PROVIDER_FULL_DSP.getDid() + "\"")
                 .contains("\"protocol\":\"" + "dataspace-protocol-http:2025-1" + "\"");
-    }
-
-    @Test
-    void discoveryShouldReturn08DspParams_whenDsp2025NotAvailable_BpnAsIdentifier() {
-
-        var requestBody = createRequestBody(PROVIDER_DSP_V08.getBpn(), PROVIDER_DSP_V08.getBaseUrl());
-
-        var response = CONSUMER.discoverDspParameters(requestBody);
-
-        var body = response.statusCode(200)
-                .extract().body().asString();
-
-        assertThat(body)
-                .isNotNull()
-                .contains("\"counterPartyAddress\":\"" + PROVIDER_DSP_V08.getBaseUrl())
-                .contains("\"counterPartyId\":\"" + PROVIDER_DSP_V08.getBpn() + "\"")
-                .contains("\"protocol\":\"" + "dataspace-protocol-http" + "\"");
-    }
-
-    @Test
-    void discoveryShouldReturn08DspParams_whenDsp2025NotAvailable_DidAsIdentifier() {
-
-        var requestBody = createRequestBody(PROVIDER_DSP_V08.getDid(), PROVIDER_DSP_V08.getBaseUrl());
-
-        var response = CONSUMER.discoverDspParameters(requestBody);
-
-        var body = response.statusCode(200)
-                .extract().body().asString();
-
-        assertThat(body)
-                .isNotNull()
-                .contains("\"counterPartyAddress\":\"" + PROVIDER_DSP_V08.getBaseUrl())
-                .contains("\"counterPartyId\":\"" + PROVIDER_DSP_V08.getBpn() + "\"")
-                .contains("\"protocol\":\"" + "dataspace-protocol-http" + "\"");
     }
 
     @Test

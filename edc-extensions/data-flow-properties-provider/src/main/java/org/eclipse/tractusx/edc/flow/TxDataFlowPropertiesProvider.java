@@ -29,13 +29,11 @@ import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.response.StatusResult;
 import org.eclipse.edc.spi.types.domain.transfer.DataFlowStartMessage;
 import org.eclipse.tractusx.edc.agreements.bpns.spi.store.AgreementsBpnsStore;
-import org.eclipse.tractusx.edc.spi.identity.mapper.BdrsClient;
 
 import java.util.Map;
 
 import static org.eclipse.edc.spi.response.ResponseStatus.FATAL_ERROR;
 import static org.eclipse.tractusx.edc.edr.spi.CoreConstants.AUDIENCE_PROPERTY;
-import static org.eclipse.tractusx.edc.edr.spi.CoreConstants.BPN_PREFIX;
 import static org.eclipse.tractusx.edc.edr.spi.CoreConstants.BPN_PROPERTY;
 import static org.eclipse.tractusx.edc.spi.identity.mapper.BdrsConstants.DID_PREFIX;
 
@@ -48,12 +46,10 @@ import static org.eclipse.tractusx.edc.spi.identity.mapper.BdrsConstants.DID_PRE
 public class TxDataFlowPropertiesProvider implements DataFlowPropertiesProvider {
 
     private final AgreementsBpnsStore agreementsBpnsStore;
-    private final BdrsClient bdrsClient;
     private final Monitor monitor;
 
-    public TxDataFlowPropertiesProvider(AgreementsBpnsStore agreementsBpnsStore, BdrsClient bdrsClient, Monitor monitor) {
+    public TxDataFlowPropertiesProvider(AgreementsBpnsStore agreementsBpnsStore, Monitor monitor) {
         this.agreementsBpnsStore = agreementsBpnsStore;
-        this.bdrsClient = bdrsClient;
         this.monitor = monitor.withPrefix(getClass().getSimpleName());
     }
 
@@ -70,28 +66,13 @@ public class TxDataFlowPropertiesProvider implements DataFlowPropertiesProvider 
                     AUDIENCE_PROPERTY, policy.getAssignee(),
                     BPN_PROPERTY, entry.getConsumerBpn()
             ));
-        } else if (isDsp08(policy)) {
-            var bpn = policy.getAssignee();
-            var did = bdrsClient.resolveDid(bpn);
-            if (did == null) {
-                return StatusResult.failure(FATAL_ERROR, "Could not resolve DID for BPN '%s'".formatted(bpn));
-            }
-            return StatusResult.success(Map.of(
-                    AUDIENCE_PROPERTY, did,
-                    BPN_PROPERTY, bpn
-            ));
-        } else {
-            monitor.warning("Policy's Assignee is neither a did nor a BPN and was '%s'. This is only ok for test scenarios like the DSP TCK.".formatted(policy.getAssignee()));
-            return StatusResult.success(Map.of(
-                    AUDIENCE_PROPERTY, policy.getAssignee(),
-                    BPN_PROPERTY, policy.getAssignee()
-            ));
         }
 
-    }
-
-    private boolean isDsp08(Policy policy) {
-        return policy.getAssignee().startsWith(BPN_PREFIX);
+        monitor.warning("Policy's Assignee is not a did and was '%s'. This is only ok for test scenarios like the DSP TCK.".formatted(policy.getAssignee()));
+        return StatusResult.success(Map.of(
+                AUDIENCE_PROPERTY, policy.getAssignee(),
+                BPN_PROPERTY, policy.getAssignee()
+        ));
     }
 
     private boolean isDsp2025(Policy policy) {

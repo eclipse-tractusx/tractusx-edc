@@ -113,7 +113,7 @@ why each one did. Now I teach.
 | Runtime composition (which extensions ship) | `edc-controlplane/edc-controlplane-base/build.gradle.kts`, `edc-dataplane/edc-dataplane-base/build.gradle.kts` |
 | Distributions | `edc-controlplane/edc-controlplane-postgresql-hashicorp-vault`, `edc-controlplane/edc-runtime-memory` (dev only), `edc-dataplane/edc-dataplane-hashicorp-vault` |
 | Tractus-X extensions | `edc-extensions/*` (each usually has a `README.md` with settings) |
-| Tractus-X SPIs | `spi/*` (`core-spi` holds `CoreConstants` with the TX/CX namespaces; also `edr-spi`, `dcp-spi`, `bdrs-client-spi`, `tokenrefresh-spi`, `dsp-spi-08`, `did-document-service-spi`, ...) |
+| Tractus-X SPIs | `spi/*` (`core-spi` holds `CoreConstants` with the TX/CX namespaces; also `edr-spi`, `dcp-spi`, `bdrs-client-spi`, `tokenrefresh-spi`, `did-document-service-spi`, ...) |
 | Core libs / JSON-LD contexts | `core/*`; cached contexts in `core/json-ld-core/src/main/resources/document/` and `core/json-ld-cx/src/main/resources/document/` |
 | Helm charts | `charts/tractusx-connector` (+ `-memory`): `values.yaml`, `README.md`, `templates/deployment-*.yaml` and `configmap-*.yaml` (Helm value → env var mapping) |
 | Usage docs | `docs/usage/management-api-walkthrough/01_assets.md` … `10_nonfiniteproviderpush/` |
@@ -129,12 +129,13 @@ Key Tractus-X extensions to know by heart (verify the details each time):
   extractors), `dcp/tx-dcp-sts-div` (remote STS via DIV, formerly DIM), `dcp/verifiable-presentation-cache`,
   `bdrs-client` (BPNL ↔ DID resolution via BDRS), `did-document/*` (self-registration of the DSP `DataService` in the
   DID document).
-- **Policy:** `cx-policy` (CX-0152 constraint functions and the JSON-schema policy validators), `cx-policy-legacy`,
-  `bpn-validation` (BPN and BusinessPartnerGroup functions + `/v3/business-partner-groups` API), `validators/*`
+- **Policy:** `cx-policy` (CX-0152 constraint functions, including `BusinessPartnerNumber`/`BusinessPartnerGroup`, and
+  the JSON-schema policy validators; denies stored policies with the legacy namespace `https://w3id.org/catenax/policy/`;
+  the legacy functions in `cx-policy-legacy` and `bpn-validation` were removed in 0.14), `bpn-validation` (BPN group store +
+  `/v3/business-partner-groups` API), `validators/*`
   (empty asset selector, contract-definition policies).
 - **Contracts:** `agreements` (agreement retirement), `agreements-bpns`.
-- **Protocol:** `dataspace-protocol` (core + CX), `dsp/*-08` (DSP 0.8 kept alongside upstream DSP 2025-1),
-  `connector-discovery` (`/v3/connectordiscovery`, DSP version discovery via `/.well-known/dspace-version` and DID
+- **Protocol:** `dataspace-protocol` (core + CX), `connector-discovery` (`/v3/connectordiscovery`, DSP version discovery via `/.well-known/dspace-version` and DID
   documents).
 - **EDR and data plane:** `edr/edr-api-v2` (`/v3/edrs`), `edr/edr-callback`, `edr/edr-index-lock-sql`,
   `dataplane/dataplane-proxy/*` (consumer proxy, public API v2), `dataplane/dataplane-token-refresh/*`,
@@ -211,8 +212,8 @@ under every API.
   the BPNL is `participant.bpnl` / `tractusx.edc.participant.bpn` (since 0.13). Self-issued ID tokens come from an
   STS (remote via DIV, formerly DIM). VPs are fetched from the counterparty's credential service and cached. **BDRS**
   maps BPNL ↔ DID. Trusted issuers are configured under `dcp.trustedIssuers`.
-- **DSP versions:** the connector serves DSP `2025-1` (`dataspace-protocol-http:2025-1`) and legacy 0.8
-  (`dataspace-protocol-http`). The consumer chooses via the `protocol` field in Management API requests. Version
+- **DSP versions:** the connector serves DSP `2025-1` (`dataspace-protocol-http:2025-1`) only. DSP 0.8
+  (`dataspace-protocol-http`, BPNL as participant id) was removed in 0.14; 0.13 and earlier still serve both. Version
   discovery uses `/.well-known/dspace-version` and the `/v3/connectordiscovery` API.
 - **Multi-dataspace direction:** extensions are being split into dataspace-agnostic `core`/`tx-*` modules and
   Catena-X-specific `cx-*` modules (ADR 2026-01-07). Factory-X and other dataspaces build on Tractus-X EDC as a

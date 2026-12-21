@@ -79,17 +79,10 @@ public class ConnectorDiscoveryTest {
             .bpn(PROVIDER_BPN)
             .build();
 
-    private static final TransferParticipant PROVIDER_DSP_V08 = TransferParticipant.Builder.newInstance()
-            .name(PROVIDER_NAME + "_V08")
-            .id(LOCAL_PROVIDER_DID)
-            .bpn(PROVIDER_BPN)
-            .build();
-
     private static final DidDocument DIDDOCUMENT = DidDocument.Builder.newInstance()
             .id(LOCAL_PROVIDER_DID)
             .service(List.of(
                     new Service(LOCAL_PROVIDER_DID + "#connector", "DataService", PROVIDER_FULL_DSP.getBaseUrl()),
-                    new Service(LOCAL_PROVIDER_DID + "#connector2", "DataService", PROVIDER_DSP_V08.getBaseUrl()),
                     new Service(LOCAL_PROVIDER_DID + "#cs", "CredentialService", "http://dontcare")))
             .build();
 
@@ -106,9 +99,6 @@ public class ConnectorDiscoveryTest {
 
     @RegisterExtension
     static final RuntimeExtension PROVIDER_RUNTIME_FULL_DSP = Runtimes.discoveryRuntimeFullDsp(PROVIDER_FULL_DSP);
-
-    @RegisterExtension
-    static final RuntimeExtension PROVIDER_RUNTIME_DSP_V08 = Runtimes.discoveryRuntimeDsp08(PROVIDER_DSP_V08);
 
     private static String resolveProviderDid(String bpn) {
         if (Objects.equals(bpn, UNKNOWN_BPNL)) {
@@ -139,10 +129,6 @@ public class ConnectorDiscoveryTest {
         var expectedProtocolString = "\"protocol\":\"dataspace-protocol-http:2025-1\"";
         var expectedAddressString = "\"counterPartyAddress\":\"%s/2025-1\"".formatted(PROVIDER_FULL_DSP.getBaseUrl());
         var expectedIdString = "\"counterPartyId\":\"%s\"".formatted(LOCAL_PROVIDER_DID);
-        var expectedProtocolString2 = "\"protocol\":\"dataspace-protocol-http\"";
-        var expectedAddressString2 = "\"counterPartyAddress\":\"%s\"".formatted(PROVIDER_DSP_V08.getBaseUrl());
-        var expectedIdString2 = "\"counterPartyId\":\"%s\"".formatted(PROVIDER_DSP_V08.getBpn());
-
 
         var requestBody = createRequestBody(PROVIDER_FULL_DSP.getDid(), emptyList());
 
@@ -155,10 +141,7 @@ public class ConnectorDiscoveryTest {
                 .isNotNull()
                 .contains(expectedProtocolString)
                 .contains(expectedAddressString)
-                .contains(expectedIdString)
-                .contains(expectedProtocolString2)
-                .contains(expectedAddressString2)
-                .contains(expectedIdString2);
+                .contains(expectedIdString);
     }
 
     @Test
@@ -166,9 +149,6 @@ public class ConnectorDiscoveryTest {
         var expectedProtocolString = "\"protocol\":\"dataspace-protocol-http:2025-1\"";
         var expectedAddressString = "\"counterPartyAddress\":\"%s/2025-1\"".formatted(PROVIDER_FULL_DSP.getBaseUrl());
         var expectedIdString = "\"counterPartyId\":\"%s\"".formatted(LOCAL_PROVIDER_DID);
-        var expectedProtocolString2 = "\"protocol\":\"dataspace-protocol-http\"";
-        var expectedAddressString2 = "\"counterPartyAddress\":\"%s\"".formatted(PROVIDER_DSP_V08.getBaseUrl());
-        var expectedIdString2 = "\"counterPartyId\":\"%s\"".formatted(PROVIDER_DSP_V08.getBpn());
 
         var requestBody = createRequestBody(PROVIDER_FULL_DSP.getBpn(), emptyList());
 
@@ -181,10 +161,7 @@ public class ConnectorDiscoveryTest {
                 .isNotNull()
                 .contains(expectedProtocolString)
                 .contains(expectedAddressString)
-                .contains(expectedIdString)
-                .contains(expectedProtocolString2)
-                .contains(expectedAddressString2)
-                .contains(expectedIdString2);
+                .contains(expectedIdString);
     }
 
     @Test

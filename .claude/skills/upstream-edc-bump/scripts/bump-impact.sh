@@ -97,7 +97,7 @@ section "REMOVED (compile breaks)" "$TMP/removed" "No class with this name exist
 section "MOVED (fix imports)" "$TMP/moved" "Same simple name found elsewhere in $NEW."
 section "CHANGED (review signatures/behaviour)" "$TMP/changed" ""
 section "NOT FOUND upstream (other groups like org.eclipse.edc.aws, or wrong FQN)" "$TMP/unresolved" ""
-printf "(%s org.eclipse.edc.* types are defined in this repo, e.g. the DSP 0.8 backports, and were skipped.)\n\n" "$(wc -l < "$TMP/local" | tr -d ' ')"
+printf "(%s org.eclipse.edc.* types are defined in this repo and were skipped.)\n\n" "$(wc -l < "$TMP/local" | tr -d ' ')"
 
 # 2. Upstream settings delta.
 $SRC settings . "$OLD" > "$TMP/s_old"; $SRC settings . "$NEW" > "$TMP/s_new"

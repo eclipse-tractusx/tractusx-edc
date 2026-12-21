@@ -39,7 +39,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static java.lang.String.format;
-import static org.eclipse.edc.protocol.dsp.spi.type.Dsp08Constants.DSP_SCOPE_V_08;
 import static org.eclipse.edc.protocol.dsp.spi.type.Dsp2025Constants.DSP_SCOPE_V_2025_1;
 import static org.eclipse.tractusx.edc.iam.dcp.DcpDefaultScopeExtension.NAME;
 
@@ -86,7 +85,6 @@ public class DcpDefaultScopeExtension implements ServiceExtension {
         var scopes = config.partition().map(this::createScope).collect(Collectors.toSet());
         var scopesByVersion = new HashMap<String, Set<String>>();
         if (!scopes.isEmpty()) {
-            scopesByVersion.put(DSP_SCOPE_V_08, scopes);
             scopesByVersion.put(DSP_SCOPE_V_2025_1, scopes);
         }
         return scopesByVersion;

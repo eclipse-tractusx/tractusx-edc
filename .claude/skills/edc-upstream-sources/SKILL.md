@@ -69,8 +69,8 @@ To compare schemas between versions:
    `org.eclipse.edc:decentralized-claims-service:0.17.0 → org/eclipse/edc/iam/decentralizedclaims/service/DcpIdentityService.java:62`.
 3. **Follow the call chain.** Start from the Tractus-X class (`git grep`), find the upstream type it imports, `read`
    it, then `grep` for implementations (`implements <Type>`) and registrations (`@Provider`, `register(`).
-4. **Know the local overrides.** Some `org.eclipse.edc.*` packages are defined in this repo, mainly the DSP 0.8
-   backports under `edc-extensions/dsp/*-08` and `spi/dsp-spi-08`. If `find` returns nothing, run
+4. **Know the local overrides.** Some `org.eclipse.edc.*` packages are defined in this repo, e.g. in
+   `log4j2-monitor`, `dataplane-util` and `non-finite-provider-push-spi`. If `find` returns nothing, run
    `git ls-files '*/<Class>.java'` before concluding a type does not exist.
 5. **Cover other groups.** Artifacts outside `org.eclipse.edc` (for example `org.eclipse.edc.aws`) are not
    indexed. Read them from GitHub at the matching tag instead:
