@@ -25,6 +25,7 @@ plugins {
 
 configurations.all {
     exclude(group = "org.eclipse.edc", module = "data-plane-util")
+    exclude(group = "org.eclipse.edc", module = "data-plane-http")
 }
 
 dependencies {
@@ -32,6 +33,7 @@ dependencies {
 
     implementation(project(":core:edr-core"))
     implementation(project(":edc-extensions:log4j2-monitor"))
+    implementation(project(":edc-extensions:dataplane:data-plane-http"))
     implementation(project(":edc-extensions:dataplane:dataplane-proxy:dataplane-proxy-http"))
     implementation(project(":edc-extensions:dataplane:dataplane-proxy:dataplane-public-api-v2"))
     implementation(project(":edc-extensions:dataplane:dataplane-proxy:edc-dataplane-proxy-consumer-api"))

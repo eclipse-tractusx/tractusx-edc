@@ -1,5 +1,6 @@
 /********************************************************************************
  * Copyright (c) 2024 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2026 Cofinity-X GmbH
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -25,6 +26,7 @@ import org.eclipse.edc.connector.controlplane.transfer.spi.types.TransferProcess
 import org.eclipse.edc.connector.dataplane.spi.DataFlowStates;
 import org.eclipse.edc.connector.dataplane.spi.store.DataPlaneStore;
 import org.eclipse.edc.policy.model.Operator;
+import org.eclipse.edc.spi.security.Vault;
 import org.eclipse.tractusx.edc.tests.ParticipantAwareTest;
 import org.eclipse.tractusx.edc.tests.RuntimeAwareTest;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,7 @@ import java.util.stream.Stream;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.any;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
@@ -123,6 +126,44 @@ public abstract class ProviderPushBaseTest implements ParticipantAwareTest, Runt
     }
 
     @Test
+    void httpPushDataTransfer_whenDestinationHasAuthCode_shouldSendAuthHeader() {
+        var assetId = createHttpDataAsset(createMockHttpDataUrl(MOCK_BACKEND_SOURCE_PATH));
+        var destinationUrl = createMockHttpDataUrl(MOCK_BACKEND_DESTINATION_PATH);
+
+        var destination = httpDataAddress(destinationUrl, Map.of("authKey", "Authorization", "authCode", "consumer-token"));
+        var transferProcessId = consumer()
+                .requestAssetFrom(assetId, provider())
+                .withDestination(destination)
+                .withTransferType("HttpData-PUSH")
+                .execute();
+
+        await().atMost(ASYNC_TIMEOUT).untilAsserted(() -> transferProcessIsInState(transferProcessId, COMPLETED));
+        server.verify(anyRequestedFor(urlPathEqualTo(MOCK_BACKEND_DESTINATION_PATH))
+                .withHeader("Authorization", equalTo("consumer-token")));
+    }
+
+    @Test
+    void httpPushDataTransfer_whenDestinationHasSecretName_shouldTerminateWithoutCallingDestination() {
+        var assetId = createHttpDataAsset(createMockHttpDataUrl(MOCK_BACKEND_SOURCE_PATH));
+        var destinationUrl = createMockHttpDataUrl(MOCK_BACKEND_DESTINATION_PATH);
+        var secretName = "provider-secret-" + UUID.randomUUID();
+        providerRuntime().getService(Vault.class).storeSecret(secretName, "provider-secret-value");
+
+        var destination = httpDataAddress(destinationUrl, Map.of("authKey", "Authorization", "secretName", secretName));
+        var transferProcessId = consumer()
+                .requestAssetFrom(assetId, provider())
+                .withDestination(destination)
+                .withTransferType("HttpData-PUSH")
+                .execute();
+
+        consumer().awaitTransferToBeInState(transferProcessId, TransferProcessStates.TERMINATED);
+        var providerTransferProcessId = consumer().getTransferProcessField(transferProcessId, "correlationId");
+        assertThat(provider().getTransferProcessField(providerTransferProcessId, "errorDetail"))
+                .contains("'authCode' property is missing in the destination");
+        server.verify(0, anyRequestedFor(urlPathEqualTo(MOCK_BACKEND_DESTINATION_PATH)));
+    }
+
+    @Test
     void httpPushNonFiniteDataTransfer() {
         var sourceUrl = createMockHttpDataUrl(MOCK_BACKEND_SOURCE_PATH);
         var destinationUrl = createMockHttpDataUrl(MOCK_BACKEND_DESTINATION_PATH);
@@ -192,13 +233,32 @@ public abstract class ProviderPushBaseTest implements ParticipantAwareTest, Runt
         return "http://%s:%d%s".formatted(MOCK_BACKEND_REMOTE_HOST, server.getPort(), path);
     }
 
+    private String createHttpDataAsset(String sourceUrl) {
+        var assetId = UUID.randomUUID().toString();
+        Map<String, Object> dataAddress = Map.of(
+                "name", "transfer-test",
+                "baseUrl", sourceUrl,
+                "type", "HttpData",
+                "contentType", "application/json");
+        provider().createAsset(assetId, Map.of(), dataAddress);
+        var accessPolicyId = provider().createPolicyDefinition(bpnPolicy(Operator.IS_ANY_OF, consumer().getBpn()));
+        var policyId = provider().createPolicyDefinition(frameworkPolicy("FrameworkAgreement", Operator.EQ, "DataExchangeGovernance:1.0", "use", false));
+        provider().createContractDefinition(assetId, "def-1", accessPolicyId, policyId);
+        return assetId;
+    }
+
     private JsonObject httpDataAddress(String baseUrl) {
+        return httpDataAddress(baseUrl, Map.of());
+    }
+
+    private JsonObject httpDataAddress(String baseUrl, Map<String, String> additionalProperties) {
+        var properties = createObjectBuilder()
+                .add(EDC_NAMESPACE + "baseUrl", baseUrl);
+        additionalProperties.forEach((key, value) -> properties.add(EDC_NAMESPACE + key, value));
         return createObjectBuilder()
                 .add(TYPE, EDC_NAMESPACE + "DataAddress")
                 .add(EDC_NAMESPACE + "type", "HttpData")
-                .add(EDC_NAMESPACE + "properties", createObjectBuilder()
-                        .add(EDC_NAMESPACE + "baseUrl", baseUrl)
-                        .build())
+                .add(EDC_NAMESPACE + "properties", properties.build())
                 .build();
     }
 

@@ -64,6 +64,7 @@ Every module of the repository in one line. For how they fit together read
 | [`edc-dataplane-proxy-consumer-api`](../../edc-extensions/dataplane/dataplane-proxy/edc-dataplane-proxy-consumer-api) | Consumer proxy `/proxy/aas/request` |
 | [`dataplane-proxy-http`](../../edc-extensions/dataplane/dataplane-proxy/dataplane-proxy-http) | Data source used by the consumer proxy |
 | [`dataplane/dataplane-token-refresh`](../../edc-extensions/dataplane/dataplane-token-refresh) | Provider token issuing and refresh (`POST /token`) |
+| [`dataplane/data-plane-http`](../../edc-extensions/dataplane/data-plane-http) | `HttpData` source and sink |
 | [`dataplane/dataplane-util`](../../edc-extensions/dataplane/dataplane-util) | Shared data plane utilities |
 | [`dataplane/kafka`](../../edc-extensions/dataplane/kafka) | Kafka PULL transfers. **Not** included in the released images |
 | [`non-finite-provider-push`](../../edc-extensions/non-finite-provider-push) | Keeps push flows of non-finite assets open |
