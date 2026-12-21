@@ -3754,8 +3754,8 @@ skill gives exact, version-pinned access to upstream code without cloning anythi
    <code>org.eclipse.edc:decentralized-claims-service:0.17.0 → org/eclipse/edc/iam/decentralizedclaims/service/DcpIdentityService.java:62</code>.</li>
 <li><strong>Follow the call chain.</strong> Start from the Tractus-X class (<code>git grep</code>), find the upstream type it imports, <code>read</code>
    it, then <code>grep</code> for implementations (<code>implements &lt;Type&gt;</code>) and registrations (<code>@Provider</code>, <code>register(</code>).</li>
-<li><strong>Know the local overrides.</strong> Some <code>org.eclipse.edc.*</code> packages are defined in this repo, mainly the DSP 0.8
-   backports under <code>edc-extensions/dsp/*-08</code> and <code>spi/dsp-spi-08</code>. If <code>find</code> returns nothing, run
+<li><strong>Know the local overrides.</strong> Some <code>org.eclipse.edc.*</code> packages are defined in this repo, e.g. in
+   <code>log4j2-monitor</code>, <code>dataplane-util</code> and <code>non-finite-provider-push-spi</code>. If <code>find</code> returns nothing, run
    <code>git ls-files '*/&lt;Class&gt;.java'</code> before concluding a type does not exist.</li>
 <li><strong>Cover other groups.</strong> Artifacts outside <code>org.eclipse.edc</code> (for example <code>org.eclipse.edc.aws</code>) are not
    indexed. Read them from GitHub at the matching tag instead:

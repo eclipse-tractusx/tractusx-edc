@@ -3821,7 +3821,7 @@ section which refers to an existing published context definition.</p>
   It must hold an identical copy of the Data Offer's contract policy as provided via the catalog-API in the <code>odrl:hasPolicy</code>
   field. Especially the <code>permission</code>, <code>prohibition</code> and <code>obligation</code> fields must contain the exact same <code>odrl</code> clauses as
   found in the offer. In addition, two more properties are required:<ul>
-<li><code>assigner</code> must hold the identifier of the Provider (BPN OR DID, as returned in the catalog response)</li>
+<li><code>assigner</code> must hold the identifier (DID) of the Provider, as returned in the catalog response</li>
 <li><code>target</code> must be the id of the EDC-Asset/dcat:DataSet that the offer was made for.</li>
 </ul>
 </li>
@@ -3869,7 +3869,7 @@ that will look like this:</p>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CONSUMER"</span><span class="p">,</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">"protocol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dataspace-protocol-http:2025-1"</span><span class="p">,</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"REQUESTING"</span><span class="p">,</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">"counterPartyId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{PROVIDER_BPN}}"</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">"counterPartyId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{{PROVIDER_DID}}"</span><span class="p">,</span>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">"counterPartyAddress"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://provider-control.plane/api/v1/dsp/2025-1"</span><span class="p">,</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">"callbackAddresses"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="p">{</span>

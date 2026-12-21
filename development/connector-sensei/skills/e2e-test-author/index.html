@@ -3782,7 +3782,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Catalog filtering by access policy, BPN and groups, DSP 0.8 vs 2025-1</td>
+<td>Catalog filtering by access policy, BPN and groups</td>
 <td><code>catalog-tests</code></td>
 </tr>
 <tr>
@@ -3881,8 +3881,6 @@ definition → catalog assertion. Replace the scenario and keep the structure. <
   Fixed <code>Thread.sleep</code> is the main cause of flaky tests.</li>
 <li><strong>Unique ids per test</strong> (<code>UUID.randomUUID()</code>), or clean up with <code>DataWiperExtension</code>. Runtimes and databases are
   shared across the methods of a class.</li>
-<li><strong>Cover both protocol versions</strong> when behaviour is protocol-facing: <code>TransferParticipant.Builder.protocol(...)</code> with
-  DSP 2025-1 and the 0.8 default (see <code>CatalogTest</code> vs <code>CatalogTestDspV08</code>).</li>
 <li><strong>Parameterise over Management API versions</strong> where both are served (see <code>PolicyDefinitionEndToEndTest</code>).</li>
 <li><strong>Assert on the API contract</strong> (status codes, JSON-LD fields), not on internal store state, unless the test is about
   persistence.</li>

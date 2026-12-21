@@ -3872,9 +3872,9 @@ might contain multiple connector references and parameters are returned for each
 <p>The information contained in the above response can be directly used in the data transfer request chain,
 as demonstrated in the following example.</p>
 <h3 id="catena-x-specifics">Catena-X specifics:<a class="headerlink" href="#catena-x-specifics" title="Permanent link">&para;</a></h3>
-<p>For a Catena-X compliant connector runtime, the connector discovery supports the versions <code>2025-1</code> and <code>v0.8</code> of the
-DSP protocol. As version 0.8 was used with BPNLs instead of DIDs as identifiers, the API supports both identifiers
-at the interface. It does automatic translation between the identifiers using the BDRS data.</p>
+<p>For a Catena-X compliant connector runtime, the connector discovery accepts BPNLs as identifiers in addition to DIDs.
+A BPNL is translated into the DID of the counterparty using the BDRS data. Only version <code>2025-1</code> of the DSP protocol is
+supported, connectors that offer DSP <code>v0.8</code> only are not returned.</p>
 <h2 id="catalog-request">Catalog request<a class="headerlink" href="#catalog-request" title="Permanent link">&para;</a></h2>
 <p>As mentioned in the beginning of this document, a catalog request is the first a data consumer should execute
 during the data transfer sequence. A catalog request is done the following way:</p>
@@ -3913,9 +3913,9 @@ The request body is lean. Mandatory properties are:
 - <code>counterPartyAddress</code> (formerly <code>providerUrl</code>): This property points to the DSP-endpoint of the Data Provider's Control
 Plane. Note, that this parameter differs dependent on the version of DSP used and potentially differs if the counter party 
 uses another implementation of a Connector.
-- <code>counterPartyId</code>: Must be the counterParty BPN when DSP 0.8 is used. Must be the counterParty DID when DSP 2025-1 is used.
-- <code>protocol</code>: must be a supported protocol by the provider. Usually <code>"dataspace-protocol-http"</code> for providers that support
-DSP 0.8 or <code>"dataspace-protocol-http:2025-1"</code> for providers that support DSP 2025-1.</p>
+- <code>counterPartyId</code>: Must be the counterParty DID.
+- <code>protocol</code>: must be a supported protocol by the provider. <code>"dataspace-protocol-http:2025-1"</code> for DSP 2025-1, which is
+the only DSP version supported by this connector.</p>
 <p>The <code>querySpec</code> section is optional and allows the Data Consumer to specify what entries from the catalog shall be returned.
 Apart from the demonstrated query spec fields such as <code>offset</code>, <code>limit</code>, <code>sortField</code> and <code>sortOrder</code>, a <code>querySpec</code> also allows the
 definition of <code>filterExpressions</code>. A filter expression is a list of 0 to many <code>Criterion</code>, that will be logically evaluated

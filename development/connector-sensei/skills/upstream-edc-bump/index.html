@@ -3831,7 +3831,7 @@
 <h1 id="upstream-edc-bump">Upstream EDC bump<a class="headerlink" href="#upstream-edc-bump" title="Permanent link">&para;</a></h1>
 <div class="admonition info">
 <p class="admonition-title">Connector Sensei skill</p>
-<p><strong>When it is used:</strong> Upgrade Tractus-X EDC to a new upstream Eclipse EDC version (the <code>edc</code> entry in gradle/libs.versions.toml). Use for "bump EDC to 0.x", "adapt to upstream changes", failures after a dependabot EDC bump, or planning the effort of an upcoming upstream release. Covers impact analysis, compile fixes, DSP 0.8 backports, SQL migrations, settings, tests, migration guide and license check.</p>
+<p><strong>When it is used:</strong> Upgrade Tractus-X EDC to a new upstream Eclipse EDC version (the <code>edc</code> entry in gradle/libs.versions.toml). Use for "bump EDC to 0.x", "adapt to upstream changes", failures after a dependabot EDC bump, or planning the effort of an upcoming upstream release. Covers impact analysis, compile fixes, behaviour changes in overridden areas, SQL migrations, settings, tests, migration guide and license check.</p>
 <p><strong>Scripts:</strong> <a href="https://github.com/eclipse-tractusx/tractusx-edc/blob/main/.claude/skills/upstream-edc-bump/scripts/bump-impact.sh"><code>bump-impact.sh</code></a> &middot; <strong>Source:</strong> <a href="https://github.com/eclipse-tractusx/tractusx-edc/blob/main/.claude/skills/upstream-edc-bump/SKILL.md"><code>.claude/skills/upstream-edc-bump/SKILL.md</code></a></p>
 </div>
 <p>Upstream bumps are the largest recurring change in this repo. The 0.16.0 adaptation touched 59 files and the
@@ -3867,9 +3867,6 @@ unless you are deliberately overriding it. Patterns seen in past bumps:
 - Constructor or builder changes in <code>TransferProcess</code>, <code>ContractAgreement</code> and <code>DataFlowStartMessage</code>.</p>
 <h2 id="4-behaviour-not-just-signatures">4. Behaviour, not just signatures<a class="headerlink" href="#4-behaviour-not-just-signatures" title="Permanent link">&para;</a></h2>
 <p>Review every <strong>CHANGED</strong> type that Tractus-X overrides or wraps, not only the ones that broke the build:
-- <strong>DSP 0.8 backports</strong> (<code>edc-extensions/dsp/*-08</code>, <code>spi/dsp-spi-08</code>) mirror upstream DSP modules. Diff the
-  upstream <code>dsp-*</code> counterparts and port fixes that still apply to 0.8. Wire format must not change within a DSP
-  version (ADR <code>docs/development/decision-records/2025-02-12-dsp-downward-compatibility</code>).
 - <strong>DCP</strong> (<code>edc-extensions/dcp/*</code>): scope handling, presentation verification, STS client.
 - <strong>Policy</strong> (<code>cx-policy</code>): policy context classes, <code>PolicyEngine</code> registration, validator APIs.
 - <strong>EDR and token refresh</strong> (<code>edr/*</code>, <code>dataplane-token-refresh</code>, <code>tokenrefresh-handler</code>).
