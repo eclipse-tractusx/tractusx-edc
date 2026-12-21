@@ -76,7 +76,7 @@ definitions, then moves the matching of authorized definitions and assets into P
   of an asset are stored in a generated column. No catalog request has to repeat this work.
 - **Index probe instead of a full scan.** The `=` / `in` part of each selector is evaluated as a JSON containment check
   against a GIN index on `edc_asset.effective_properties`
-  ([V1_10_0__Add_CatalogFunctions.sql](../../migrations/connector-migration/src/main/resources/migrations/connector/V1_10_0__Add_CatalogFunctions.sql),
+  ([V1_11_0__Add_CatalogFunctions.sql](../../migrations/connector-migration/src/main/resources/migrations/connector/V1_11_0__Add_CatalogFunctions.sql),
   `idx_edc_asset_effective_props_gin`). Only the candidate
   assets returned by the index are checked against the remaining criteria.
 - **Paging in the database.** `offset`, `limit` and the request filter are part of the SQL query, ordered by asset

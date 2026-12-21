@@ -27,7 +27,7 @@ across these tables. If they are not, the extension logs a warning and the upstr
 
 The `DatasetResolver` implementation provided by this extension uses a set of Postgres functions to run the queries
 for finding and generating datasets. As part of the [database migrations](../migrations/connector-migration), an
-[SQL script](../migrations/connector-migration/src/main/resources/migrations/connector/V1_10_0__Add_CatalogFunctions.sqlsql)
+[SQL script](../migrations/connector-migration/src/main/resources/migrations/connector/V1_11_0__Add_CatalogFunctions.sqlsql)
 is run that creates the necessary functions, as well as additional columns in the asset and contract definition tables,
 which are managed by Postgres either as a generated column or through a trigger.
 
@@ -73,7 +73,7 @@ definitions for the asset.
 
 A component diagram of the query functions is available in the [docs directory](docs/2_postgres-functions.mmd).
 You can find in-depth documentation for each function in the
-[SQL migration script](../migrations/connector-migration/src/main/resources/migrations/connector/V1_10_0__Add_CatalogFunctions.sql)
+[SQL migration script](../migrations/connector-migration/src/main/resources/migrations/connector/V1_11_0__Add_CatalogFunctions.sql)
 itself.
 
 ## Configuration

@@ -76,7 +76,7 @@ class AccessPolicyResolutionIntegrationTest {
         EXTENSION.runQuery(getResourceFileContentAsString("asset-index-schema.sql"));
         EXTENSION.runQuery(getResourceFileContentAsString("policy-definition-schema.sql"));
         EXTENSION.runQuery(getResourceFileContentAsString("contract-definition-schema.sql"));
-        EXTENSION.runQuery(getResourceFileContentAsString("migrations/connector/V1_10_0__Add_CatalogFunctions.sql"));
+        EXTENSION.runQuery(getResourceFileContentAsString("migrations/connector/V1_11_0__Add_CatalogFunctions.sql"));
     }
 
     @AfterEach
