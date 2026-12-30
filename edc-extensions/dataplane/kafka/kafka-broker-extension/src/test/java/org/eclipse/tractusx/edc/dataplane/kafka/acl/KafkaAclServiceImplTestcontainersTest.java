@@ -305,6 +305,31 @@ class KafkaAclServiceImplTestcontainersTest {
     }
 
     @Test
+    void revokeAclsForTransferProcess_shouldKeepTopicAccess_forAnotherConsumerOfTheSameAsset() throws Exception {
+        String otherPrefix = "other-group-prefix";
+        assertThat(aclService.createAclsForSubject(TEST_OAUTH_SUBJECT, TEST_TOPIC, TEST_GROUP_PREFIX, "transfer-1").succeeded()).isTrue();
+        assertThat(aclService.createAclsForSubject(TEST_OAUTH_SUBJECT, TEST_TOPIC, otherPrefix, "transfer-2").succeeded()).isTrue();
+        // READ and DESCRIBE on the topic are shared; each consumer has its own group ACL
+        awaitAcls(acls -> acls.size() == 4);
+
+        assertThat(aclService.revokeAclsForTransferProcess("transfer-1").succeeded()).isTrue();
+
+        Collection<AclBinding> remaining = awaitAcls(acls ->
+                acls.stream().noneMatch(acl -> acl.pattern().name().equals(TEST_GROUP_PREFIX)));
+        assertThat(remaining).hasSize(3);
+
+        produceTestMessage(TEST_TOPIC, "test-key", "test-value");
+        try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(createConsumerProperties(TEST_OAUTH_SUBJECT, otherPrefix + "-1"))) {
+            consumer.assign(List.of(TEST_PARTITION));
+            consumer.seekToBeginning(List.of(TEST_PARTITION));
+            assertThat(pollUntilRecords(consumer).count()).isEqualTo(1);
+        }
+
+        assertThat(aclService.revokeAclsForTransferProcess("transfer-2").succeeded()).isTrue();
+        assertThat(awaitAcls(Collection::isEmpty)).isEmpty();
+    }
+
+    @Test
     void consumerGroupJoin_withPrefixedGroup_shouldBeAllowed() throws Exception {
         Result<Void> aclResult = aclService.createAclsForSubject(TEST_OAUTH_SUBJECT, TEST_TOPIC, TEST_GROUP_PREFIX, TEST_TRANSFER_PROCESS_ID);
         assertThat(aclResult.succeeded()).isTrue();

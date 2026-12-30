@@ -36,14 +36,10 @@ import org.eclipse.edc.spi.monitor.Monitor;
 import org.eclipse.edc.spi.result.Result;
 import org.eclipse.edc.spi.security.Vault;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -58,11 +54,12 @@ import java.util.concurrent.ExecutionException;
  *
  * <p>The ACLs granted for a transfer are derived from (OAuth subject, topic, consumer-group prefix).
  * The subject comes from the token minted with the OAuth client <em>of the asset</em>, which is the
- * same for every transfer of that asset, so two transfers of the same asset produce <em>identical</em>
- * ACL bindings and the broker stores them once. Two consequences drive the design of this class:
+ * same for every transfer of that asset, so its transfers <em>share</em> bindings and the broker stores
+ * each of them once: two transfers of one consumer share all three, two consumers (each with its own
+ * group prefix) share the ones on the topic. Two consequences drive the design of this class:
  *
  * <ul>
- *   <li>Deleting those bindings when one transfer ends also revokes access for every other transfer
+ *   <li>Deleting every binding of a transfer when it ends also revokes access for the other transfers
  *       still running on the same asset — including the next transfer a consumer opens to renew its
  *       short-lived token, which would cut itself off.</li>
  *   <li>Which bindings belong to which transfer must outlive the runtime: if it were kept in memory,
@@ -76,8 +73,8 @@ import java.util.concurrent.ExecutionException;
  * <ul>
  *   <li>{@code kafka-acl-grant-<transferProcessId>} — the subject, topic and group prefix granted to
  *       that transfer, so the bindings can be rebuilt on revocation without any in-memory state.</li>
- *   <li>{@code kafka-acl-holders-<hash>} — the transfers currently holding one set of bindings. The
- *       bindings are deleted from the broker only when the last holder is gone.</li>
+ *   <li>{@code kafka-acl-holders-<oauthSubject>} — the ids of the transfers currently running for that
+ *       subject. When one ends, only the bindings none of the others needs are deleted.</li>
  * </ul>
  */
 public class KafkaAclServiceImpl implements KafkaAclService {
@@ -91,7 +88,10 @@ public class KafkaAclServiceImpl implements KafkaAclService {
     private final Monitor monitor;
     private final AdminClientFactory adminClientFactory;
     private final Vault vault;
-    /** Guards read-modify-write of one holders record within this runtime. */
+    /**
+     * One lock per OAuth subject. It covers the broker call as well as the records: otherwise a transfer
+     * starting while another one ends could be granted bindings that are about to be deleted.
+     */
     private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
     public KafkaAclServiceImpl(Properties kafkaProperties, Monitor monitor, Vault vault) {
@@ -110,33 +110,32 @@ public class KafkaAclServiceImpl implements KafkaAclService {
         monitor.debug("Creating ACLs for OAuth subject: %s, topic: %s, groupPrefix: %s, transferProcessId: %s"
                 .formatted(oauthSubject, topicName, groupPrefix, transferProcessId));
 
-        try (Admin adminClient = adminClientFactory.createAdmin(kafkaProperties)) {
-            Collection<AclBinding> aclBindings = buildAclBindings(oauthSubject, topicName, groupPrefix);
-            CreateAclsResult result = adminClient.createAcls(aclBindings);
-            result.all().get();
+        Grant grant = new Grant(oauthSubject, topicName, groupPrefix);
+        synchronized (lockFor(oauthSubject)) {
+            try (Admin adminClient = adminClientFactory.createAdmin(kafkaProperties)) {
+                CreateAclsResult result = adminClient.createAcls(buildAclBindings(grant));
+                result.all().get();
 
-            // Recorded only after the broker accepted them, so a failed creation leaves nothing behind
-            vault.storeSecret(GRANT_PREFIX + transferProcessId, String.join(SEPARATOR, oauthSubject, topicName, groupPrefix));
-            String holdersKey = holdersKey(oauthSubject, topicName, groupPrefix);
-            synchronized (lockFor(holdersKey)) {
-                Set<String> holders = readHolders(holdersKey);
+                // Recorded only after the broker accepted them, so a failed creation leaves nothing behind
+                vault.storeSecret(GRANT_PREFIX + transferProcessId, grant.serialize());
+                Set<String> holders = readHolders(oauthSubject);
                 holders.add(transferProcessId);
-                vault.storeSecret(holdersKey, String.join(HOLDER_SEPARATOR, holders));
+                storeHolders(oauthSubject, holders);
+
+                monitor.debug("Successfully created ACLs for OAuth subject: %s, topic: %s, transferProcessId: %s"
+                        .formatted(oauthSubject, topicName, transferProcessId));
+                return Result.success();
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                String message = "Interrupted while creating ACLs for subject: %s".formatted(oauthSubject);
+                monitor.severe(message, e);
+                return failure(message, e);
+            } catch (ExecutionException e) {
+                String message = "Failed to create ACLs for OAuth subject: %s".formatted(oauthSubject);
+                monitor.severe(message, e);
+                return failure(message, e);
             }
-
-            monitor.debug("Successfully created ACLs for OAuth subject: %s, topic: %s, transferProcessId: %s"
-                    .formatted(oauthSubject, topicName, transferProcessId));
-            return Result.success();
-
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            String message = "Interrupted while creating ACLs for subject: %s".formatted(oauthSubject);
-            monitor.severe(message, e);
-            return failure(message, e);
-        } catch (ExecutionException e) {
-            String message = "Failed to create ACLs for OAuth subject: %s".formatted(oauthSubject);
-            monitor.severe(message, e);
-            return failure(message, e);
         }
     }
 
@@ -145,44 +144,45 @@ public class KafkaAclServiceImpl implements KafkaAclService {
         monitor.debug("Revoking ACLs for transferProcessId: %s".formatted(transferProcessId));
 
         String grantKey = GRANT_PREFIX + transferProcessId;
-        String grant = vault.resolveSecret(grantKey);
-        if (grant == null) {
+        String stored = vault.resolveSecret(grantKey);
+        if (stored == null) {
             monitor.debug("No ACLs found for transferProcessId: %s".formatted(transferProcessId));
             return Result.success();
         }
-        String[] parts = grant.split(SEPARATOR, -1);
-        if (parts.length != 3) {
+        Grant grant = Grant.parse(stored);
+        if (grant == null) {
             monitor.warning("Malformed ACL record for transferProcessId %s, dropping it".formatted(transferProcessId));
             vault.deleteSecret(grantKey);
             return Result.success();
         }
-        String oauthSubject = parts[0];
-        String topicName = parts[1];
-        String groupPrefix = parts[2];
 
-        String holdersKey = holdersKey(oauthSubject, topicName, groupPrefix);
-        boolean stillInUse;
-        synchronized (lockFor(holdersKey)) {
-            Set<String> holders = readHolders(holdersKey);
+        synchronized (lockFor(grant.oauthSubject())) {
+            Set<String> holders = readHolders(grant.oauthSubject());
             holders.remove(transferProcessId);
-            stillInUse = !holders.isEmpty();
-            if (stillInUse) {
-                vault.storeSecret(holdersKey, String.join(HOLDER_SEPARATOR, holders));
-            } else {
-                vault.deleteSecret(holdersKey);
-            }
-        }
-        vault.deleteSecret(grantKey);
 
-        if (stillInUse) {
-            // Deleting them now would cut off the other transfers: the bindings are the very same ones
-            monitor.debug("ACLs for topic %s are still used by other transfers, not revoking (transferProcessId: %s)"
-                    .formatted(topicName, transferProcessId));
+            Set<AclBinding> unused = new LinkedHashSet<>(buildAclBindings(grant));
+            for (String holder : holders) {
+                Grant other = readGrant(holder);
+                if (other != null) {
+                    // Deleting these would cut off a transfer that is still running
+                    buildAclBindings(other).forEach(unused::remove);
+                }
+            }
+
+            if (unused.isEmpty()) {
+                monitor.debug("All ACLs for topic %s are still used by other transfers, not revoking (transferProcessId: %s)"
+                        .formatted(grant.topicName(), transferProcessId));
+            } else {
+                Result<Void> result = deleteAcls(unused, "transferProcessId: %s".formatted(transferProcessId));
+                if (result.failed()) {
+                    // The records stay, so that the revocation can be retried
+                    return result;
+                }
+            }
+            storeHolders(grant.oauthSubject(), holders);
+            vault.deleteSecret(grantKey);
             return Result.success();
         }
-
-        return deleteAcls(buildAclBindings(oauthSubject, topicName, groupPrefix),
-                "transferProcessId: %s".formatted(transferProcessId));
     }
 
     @Override
@@ -190,15 +190,23 @@ public class KafkaAclServiceImpl implements KafkaAclService {
         monitor.debug("Revoking ACLs for OAuth subject: %s, topic: %s, groupPrefix: %s".formatted(oauthSubject, topicName, groupPrefix));
 
         // Unconditional: this is the "the asset is gone" path, not the end of one transfer
-        String holdersKey = holdersKey(oauthSubject, topicName, groupPrefix);
-        synchronized (lockFor(holdersKey)) {
-            for (String transferProcessId : readHolders(holdersKey)) {
-                vault.deleteSecret(GRANT_PREFIX + transferProcessId);
+        Grant grant = new Grant(oauthSubject, topicName, groupPrefix);
+        synchronized (lockFor(oauthSubject)) {
+            Result<Void> result = deleteAcls(buildAclBindings(grant),
+                    "OAuth subject: %s, topic: %s".formatted(oauthSubject, topicName));
+            if (result.failed()) {
+                return result;
             }
-            vault.deleteSecret(holdersKey);
+            Set<String> holders = readHolders(oauthSubject);
+            for (String transferProcessId : List.copyOf(holders)) {
+                if (grant.equals(readGrant(transferProcessId))) {
+                    vault.deleteSecret(GRANT_PREFIX + transferProcessId);
+                    holders.remove(transferProcessId);
+                }
+            }
+            storeHolders(oauthSubject, holders);
+            return result;
         }
-        return deleteAcls(buildAclBindings(oauthSubject, topicName, groupPrefix),
-                "OAuth subject: %s, topic: %s".formatted(oauthSubject, topicName));
     }
 
     private Result<Void> deleteAcls(Collection<AclBinding> aclBindings, String what) {
@@ -222,30 +230,33 @@ public class KafkaAclServiceImpl implements KafkaAclService {
         }
     }
 
-    private Object lockFor(String key) {
-        return locks.computeIfAbsent(key, k -> new Object());
+    private Object lockFor(String oauthSubject) {
+        return locks.computeIfAbsent(oauthSubject, k -> new Object());
     }
 
-    private Set<String> readHolders(String holdersKey) {
-        String stored = vault.resolveSecret(holdersKey);
+    private @Nullable Grant readGrant(String transferProcessId) {
+        String stored = vault.resolveSecret(GRANT_PREFIX + transferProcessId);
+        Grant grant = stored == null ? null : Grant.parse(stored);
+        if (grant == null) {
+            monitor.warning("Missing or malformed ACL record for transferProcessId %s".formatted(transferProcessId));
+        }
+        return grant;
+    }
+
+    private Set<String> readHolders(String oauthSubject) {
+        String stored = vault.resolveSecret(HOLDERS_PREFIX + oauthSubject);
         Set<String> holders = new LinkedHashSet<>();
         if (stored != null && !stored.isBlank()) {
-            Arrays.stream(stored.split(HOLDER_SEPARATOR))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .forEach(holders::add);
+            holders.addAll(List.of(stored.split(HOLDER_SEPARATOR)));
         }
         return holders;
     }
 
-    /** One vault key per set of bindings. Hashed because topics and DIDs do not make good key names. */
-    private String holdersKey(String oauthSubject, String topicName, String groupPrefix) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(String.join(SEPARATOR, oauthSubject, topicName, groupPrefix).getBytes(StandardCharsets.UTF_8));
-            return HOLDERS_PREFIX + HexFormat.of().formatHex(hash).substring(0, 40);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is not available", e);
+    private void storeHolders(String oauthSubject, Set<String> holders) {
+        if (holders.isEmpty()) {
+            vault.deleteSecret(HOLDERS_PREFIX + oauthSubject);
+        } else {
+            vault.storeSecret(HOLDERS_PREFIX + oauthSubject, String.join(HOLDER_SEPARATOR, holders));
         }
     }
 
@@ -253,10 +264,10 @@ public class KafkaAclServiceImpl implements KafkaAclService {
         return Result.failure("%s: %s".formatted(message, e.getMessage()));
     }
 
-    private Collection<AclBinding> buildAclBindings(String oauthSubject, String topicName, String groupPrefix) {
-        String principal = "User:" + oauthSubject;
-        ResourcePattern topicResource = new ResourcePattern(ResourceType.TOPIC, topicName, PatternType.LITERAL);
-        ResourcePattern groupResource = new ResourcePattern(ResourceType.GROUP, groupPrefix, PatternType.PREFIXED);
+    private Collection<AclBinding> buildAclBindings(Grant grant) {
+        String principal = "User:" + grant.oauthSubject();
+        ResourcePattern topicResource = new ResourcePattern(ResourceType.TOPIC, grant.topicName(), PatternType.LITERAL);
+        ResourcePattern groupResource = new ResourcePattern(ResourceType.GROUP, grant.groupPrefix(), PatternType.PREFIXED);
 
         return List.of(
                 new AclBinding(topicResource, new AccessControlEntry(principal, "*", AclOperation.READ, AclPermissionType.ALLOW)),
@@ -274,5 +285,18 @@ public class KafkaAclServiceImpl implements KafkaAclService {
             ));
         }
         return filters;
+    }
+
+    /** What was granted to one transfer: enough to rebuild its bindings. */
+    private record Grant(String oauthSubject, String topicName, String groupPrefix) {
+
+        static @Nullable Grant parse(String stored) {
+            String[] parts = stored.split(SEPARATOR, -1);
+            return parts.length == 3 ? new Grant(parts[0], parts[1], parts[2]) : null;
+        }
+
+        String serialize() {
+            return String.join(SEPARATOR, oauthSubject, topicName, groupPrefix);
+        }
     }
 }
