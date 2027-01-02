@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:testlab:e2e:dcat-catalog",
+  "title": "DcatCatalog",
+  "description": "A connector's DSP catalog in JSON-LD: a dcat:Catalog with datasets, each with an @id and at least one ODRL offer. dcat:dataset may be one object or a list; both spellings with and without prefix are accepted.",
+  "type": "object",
+  "required": [
+    "@id"
+  ],
+  "properties": {
+    "@type": {
+      "anyOf": [
+        {
+          "enum": [
+            "dcat:Catalog",
+            "Catalog"
+          ]
+        },
+        {
+          "type": "array"
+        }
+      ]
+    },
+    "dcat:dataset": {
+      "$ref": "#/$defs/datasets"
+    },
+    "dataset": {
+      "$ref": "#/$defs/datasets"
+    }
+  },
+  "$defs": {
+    "datasets": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/dataset"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dataset"
+          }
+        }
+      ]
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "@id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "odrl:hasPolicy"
+          ]
+        },
+        {
+          "required": [
+            "hasPolicy"
+          ]
+        }
+      ],
+      "properties": {
+        "@id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "odrl:hasPolicy": {
+          "$ref": "#/$defs/offers"
+        },
+        "hasPolicy": {
+          "$ref": "#/$defs/offers"
+        }
+      }
+    },
+    "offers": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/offer"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/offer"
+          }
+        }
+      ]
+    },
+    "offer": {
+      "type": "object",
+      "required": [
+        "@id"
+      ],
+      "properties": {
+        "@id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
